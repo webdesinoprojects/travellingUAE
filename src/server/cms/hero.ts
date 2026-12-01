@@ -4,7 +4,7 @@ import { isRecord } from "@/server/http/validation";
 import type { PublicHeroMedia } from "@/types/home";
 
 export const FALLBACK_HOME_HERO_MEDIA: PublicHeroMedia = {
-  title: "Journeys built around your time.",
+  title: "Journeys built around your time",
   subtitle:
     "Flights, stays, visas and holiday routes in one calm booking experience for families, groups and frequent travelers.",
   backgroundImage:

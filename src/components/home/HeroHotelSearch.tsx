@@ -20,11 +20,16 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { addDays, differenceInCalendarDays, format, isSameDay } from "date-fns";
+import type { DateRange } from "react-day-picker";
+
 import { getCountryOptions } from "@/data/countries";
 import {
   HotelDestinationCombobox,
   type HotelDestinationSelection,
 } from "@/components/hotels/HotelDestinationCombobox";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type Room = {
   id: string;
@@ -38,6 +43,8 @@ const MAX_ADULTS_PER_ROOM = 6;
 const MAX_CHILDREN_PER_ROOM = 4;
 const CHILD_AGE_OPTIONS = Array.from({ length: 10 }, (_, index) => index + 2); // 2..11
 const INFANT_AGE_OPTIONS = [0, 1];
+/** Matches the server rule in normalizeSearchInput (1-30 nights). */
+const MAX_NIGHTS = 30;
 
 export function HeroHotelSearch() {
   const router = useRouter();
@@ -56,8 +63,19 @@ export function HeroHotelSearch() {
     event.preventDefault();
     setError(null);
 
-    if (!destination || !checkIn || !checkOut) {
-      setError("Choose a destination, check-in date, and check-out date.");
+    if (!destination) {
+      setError("Choose a city, area or hotel.");
+      return;
+    }
+
+    if (!checkIn || !checkOut) {
+      setError("Choose your check-in and check-out dates.");
+      return;
+    }
+
+    const nights = nightsBetween(checkIn, checkOut);
+    if (nights < 1 || nights > MAX_NIGHTS) {
+      setError(`Stays can be 1 to ${MAX_NIGHTS} nights. Please adjust your dates.`);
       return;
     }
 
@@ -144,8 +162,11 @@ export function HeroHotelSearch() {
         <DateRangeField
           checkIn={checkIn}
           checkOut={checkOut}
-          onCheckInChange={setCheckIn}
-          onCheckOutChange={setCheckOut}
+          onChange={(nextCheckIn, nextCheckOut) => {
+            setCheckIn(nextCheckIn);
+            setCheckOut(nextCheckOut);
+            setError(null);
+          }}
         />
         <TravelerPopover
           label={travellerLabel(rooms.length, totals)}
@@ -159,14 +180,14 @@ export function HeroHotelSearch() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand-blue px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_16px_34px_rgb(18_63_118/0.32)] transition hover:-translate-y-0.5 hover:bg-brand-navy disabled:cursor-wait disabled:opacity-65 dark:bg-brand-sand dark:text-brand-navy dark:hover:bg-brand-sand/90"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand-blue px-6 text-sm font-extrabold text-white shadow-[0_16px_34px_rgb(18_63_118/0.32)] transition hover:-translate-y-0.5 hover:bg-brand-navy disabled:cursor-wait disabled:opacity-65 dark:bg-brand-sand dark:text-brand-navy dark:hover:bg-brand-sand/90"
         >
           {isSubmitting ? (
             <Loader2 aria-hidden="true" className="size-4 animate-spin" />
           ) : (
             <Search aria-hidden="true" className="size-4" />
           )}
-          {isSubmitting ? "Searching..." : "Search now"}
+          {isSubmitting ? "Searching..." : "Search hotels"}
         </button>
       </div>
       {isSubmitting && destination ? (
@@ -191,44 +212,144 @@ export function HeroHotelSearch() {
 function DateRangeField({
   checkIn,
   checkOut,
-  onCheckInChange,
-  onCheckOutChange,
+  onChange,
 }: {
   checkIn: string;
   checkOut: string;
-  onCheckInChange: (value: string) => void;
-  onCheckOutChange: (value: string) => void;
+  onChange: (checkIn: string, checkOut: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const [monthsShown, setMonthsShown] = useState(1);
+  const from = parseIsoDate(checkIn);
+  const to = parseIsoDate(checkOut);
+  const today = startOfToday();
+  const nights = from && to ? differenceInCalendarDays(to, from) : 0;
+
+  // Two months side by side on wider screens, one on phones.
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 768px)");
+    const update = () => setMonthsShown(query.matches ? 2 : 1);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  function handleSelect(range: DateRange | undefined, clicked: Date) {
+    // A complete stay is already picked: a new click starts a new stay.
+    if (from && to) {
+      onChange(toIsoDate(clicked), "");
+      return;
+    }
+
+    const nextFrom = range?.from;
+    const nextTo = range?.to;
+    if (!nextFrom) {
+      onChange("", "");
+      return;
+    }
+    if (!nextTo || isSameDay(nextFrom, nextTo)) {
+      onChange(toIsoDate(nextFrom), "");
+      return;
+    }
+
+    onChange(toIsoDate(nextFrom), toIsoDate(nextTo));
+    setOpen(false);
+  }
+
+  const summary = from
+    ? `${format(from, "d MMM")} - ${to ? format(to, "d MMM") : "Check-out"}`
+    : "Add dates";
+
   return (
-    <div className="flex min-h-14 min-w-0 items-center gap-3 rounded-lg bg-white/94 px-4 text-brand-navy">
-      <CalendarDays aria-hidden="true" className="size-5 text-brand-blue" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-bold uppercase text-brand-blue/70">
-          Dates
-        </span>
-        <span className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
-          <input
-            type="date"
-            value={checkIn}
-            onChange={(event) => onCheckInChange(event.target.value)}
-            aria-label="Check in"
-            className="min-w-0 flex-1 bg-transparent outline-none"
-          />
-          <span aria-hidden="true" className="text-brand-blue/60">
-            –
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={
+            from && to
+              ? `Stay dates: ${format(from, "d MMMM")} to ${format(to, "d MMMM")}, ${nights} night${nights === 1 ? "" : "s"}`
+              : "Choose check-in and check-out dates"
+          }
+          className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg bg-white/94 px-4 text-left text-brand-navy"
+        >
+          <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-brand-blue" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[11px] font-bold uppercase text-brand-blue/70">
+              Dates
+              {nights > 0 ? (
+                <span className="normal-case text-brand-blue">
+                  {" "}
+                  · {nights} night{nights === 1 ? "" : "s"}
+                </span>
+              ) : null}
+            </span>
+            <span
+              className={`block truncate text-sm font-extrabold ${from ? "" : "text-brand-blue/45"}`}
+            >
+              {summary}
+            </span>
           </span>
-          <input
-            type="date"
-            value={checkOut}
-            onChange={(event) => onCheckOutChange(event.target.value)}
-            aria-label="Check out"
-            min={checkIn || undefined}
-            className="min-w-0 flex-1 bg-transparent outline-none"
-          />
-        </span>
-      </span>
-    </div>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] p-0">
+        <Calendar
+          mode="range"
+          numberOfMonths={monthsShown}
+          selected={{ from, to }}
+          onSelect={handleSelect}
+          defaultMonth={from ?? today}
+          startMonth={today}
+          endMonth={addDays(today, 730)}
+          disabled={[
+            { before: today },
+            ...(from && !to ? [{ after: addDays(from, MAX_NIGHTS) }] : []),
+          ]}
+        />
+        <div className="flex items-center justify-between gap-3 border-t border-border-soft px-4 py-3 text-sm">
+          <span className="font-bold text-brand-navy/70 dark:text-white/70">
+            {from && to
+              ? `${nights} night${nights === 1 ? "" : "s"}`
+              : from
+                ? "Now pick your check-out date"
+                : "Pick your check-in date"}
+          </span>
+          {from ? (
+            <button
+              type="button"
+              onClick={() => onChange("", "")}
+              className="font-black text-brand-blue hover:underline dark:text-brand-sand"
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
+}
+
+function startOfToday() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+}
+
+/** Parse "YYYY-MM-DD" as a local date (no UTC shift). */
+function parseIsoDate(value: string): Date | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return undefined;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+function toIsoDate(date: Date) {
+  return format(date, "yyyy-MM-dd");
+}
+
+function nightsBetween(checkIn: string, checkOut: string) {
+  const from = parseIsoDate(checkIn);
+  const to = parseIsoDate(checkOut);
+  return from && to ? differenceInCalendarDays(to, from) : 0;
 }
 
 function TravelerPopover({
