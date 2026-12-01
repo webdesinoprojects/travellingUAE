@@ -5,8 +5,10 @@ import { cookies } from "next/headers";
 import { HotelAmenities } from "@/components/hotels/HotelAmenities";
 import { HotelGallery } from "@/components/hotels/HotelGallery";
 import { HotelLocationCard } from "@/components/hotels/HotelLocationCard";
+import { HotelNoRoomsPanel } from "@/components/hotels/HotelNoRoomsPanel";
 import { RecentlyViewedHotels } from "@/components/hotels/RecentlyViewedHotels";
 import { StandaloneHotelRates } from "@/components/hotels/StandaloneHotelRates";
+import { isStandaloneHotelBookingEnabled } from "@/server/hotels/booking";
 import {
   getHotelDetail,
   HOTEL_SEARCH_COOKIE,
@@ -69,6 +71,16 @@ export default async function HotelDetailPage({
   const paidOnSpot = content?.paidOnSpot ?? [];
   const heroImage = galleryImages[0] ?? null;
   const changeHref = `/hotels?search=${detail.searchId}`;
+  const bookingEnabled = isStandaloneHotelBookingEnabled();
+  const enquiryParams: Record<string, string> = {
+    hotel: detail.hotel.name,
+    destination: region ?? detail.hotel.address ?? detail.hotel.name,
+    checkIn: detail.checkIn,
+    checkOut: detail.checkOut,
+    rooms: String(detail.rooms.length),
+    adults: String(detail.rooms.reduce((total, room) => total + room.adults, 0)),
+    children: String(detail.rooms.reduce((total, room) => total + room.children.length, 0)),
+  };
 
   // Starting price from the live rates (real data only).
   const startingRate = detail.rates.reduce<{ amount: number; currency: string } | null>((min, rate) => {
@@ -119,7 +131,7 @@ export default async function HotelDetailPage({
                 href="#rooms"
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-blue px-5 text-sm font-extrabold text-white transition hover:bg-brand-navy"
               >
-                Show rooms
+                {detail.rates.length > 0 ? "Show rooms" : "No rooms for these dates"}
               </a>
             </div>
           </div>
@@ -213,16 +225,31 @@ export default async function HotelDetailPage({
           <p className="mt-2 text-sm text-brand-navy/60 dark:text-white/60">
             Rates are checked live. Final price and cancellation terms are reconfirmed before payment.
           </p>
-          <StandaloneHotelRates
-            searchId={detail.searchId}
-            hotelId={hotelId}
-            rates={detail.rates}
-            checkIn={detail.checkIn}
-            checkOut={detail.checkOut}
-            guests={guests}
-            roomsCount={detail.rooms.length}
-            changeHref={changeHref}
-          />
+          {detail.rates.length > 0 ? (
+            <StandaloneHotelRates
+              searchId={detail.searchId}
+              hotelId={hotelId}
+              rates={detail.rates}
+              checkIn={detail.checkIn}
+              checkOut={detail.checkOut}
+              guests={guests}
+              roomsCount={detail.rooms.length}
+              changeHref={changeHref}
+              bookingEnabled={bookingEnabled}
+              enquiryParams={enquiryParams}
+            />
+          ) : (
+            <HotelNoRoomsPanel
+              hotelName={detail.hotel.name}
+              regionId={detail.regionId}
+              regionName={region ?? null}
+              checkIn={detail.checkIn}
+              checkOut={detail.checkOut}
+              rooms={detail.rooms}
+              residency={detail.residency}
+              currency={detail.currency}
+            />
+          )}
         </div>
 
         <div className="mt-8">

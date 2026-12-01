@@ -8,16 +8,18 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Info,
   Loader2,
   RotateCw,
   Search,
+  Send,
   ShieldCheck,
   Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { Fragment, useMemo, useState, useTransition } from "react";
 
 import { HotelImage } from "@/components/hotels/HotelImage";
 import {
@@ -41,11 +43,21 @@ type Props = {
   roomsCount?: number;
   /** Where the "Change" button navigates (back to results). */
   changeHref?: string;
+  /**
+   * False while online booking is switched off on the server: rates show an
+   * "Enquire" link to the hotel enquiry form instead of "Choose".
+   */
+  bookingEnabled?: boolean;
+  /** Prefill for /enquire/hotel (hotel, destination, dates, occupancy). */
+  enquiryParams?: Record<string, string>;
 };
 
 type PrebookState = {
+  /** Rate currently being confirmed (spinner). */
   rateId: string | null;
   error: string | null;
+  /** Rate the error belongs to, so it renders right under that row. */
+  errorRateId: string | null;
 };
 
 type PrebookResponse = {
@@ -88,10 +100,16 @@ export function StandaloneHotelRates({
   guests,
   roomsCount,
   changeHref,
+  bookingEnabled = true,
+  enquiryParams = {},
 }: Props) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
-  const [state, setState] = useState<PrebookState>({ rateId: null, error: null });
+  const [state, setState] = useState<PrebookState>({
+    rateId: null,
+    error: null,
+    errorRateId: null,
+  });
   const [filter, setFilter] = useState<RateFilterState>(DEFAULT_RATE_FILTER);
   const [photoModal, setPhotoModal] = useState<PhotoModalState | null>(null);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -105,7 +123,7 @@ export function StandaloneHotelRates({
   // Booking behavior: unchanged. The selected quote id is still the only rate
   // identifier passed to prebook, and the server still reads the stored hash.
   async function selectRate(rateId: string) {
-    setState({ rateId, error: null });
+    setState({ rateId, error: null, errorRateId: null });
 
     try {
       const response = await fetch(`/api/public/hotels/${encodeURIComponent(hotelId)}/prebook`, {
@@ -122,6 +140,7 @@ export function StandaloneHotelRates({
           error:
             payload?.message ??
             "This room could not be confirmed. Please choose another rate or try again.",
+          errorRateId: rateId,
         });
         return;
       }
@@ -131,6 +150,7 @@ export function StandaloneHotelRates({
       setState({
         rateId: null,
         error: "A connection error occurred. Please check your internet and try again.",
+        errorRateId: rateId,
       });
     }
   }
@@ -287,10 +307,13 @@ export function StandaloneHotelRates({
         </div>
       ) : null}
 
-      {state.error ? (
-        <div className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/8 p-4 text-sm font-semibold text-red-700 dark:text-red-200">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>{state.error}</p>
+      {!bookingEnabled && rates.length > 0 ? (
+        <div className="flex items-start gap-2 rounded-lg border border-brand-blue/20 bg-brand-sky/40 p-4 text-sm font-semibold text-brand-navy dark:text-white/85">
+          <Info className="mt-0.5 size-4 shrink-0 text-brand-blue" aria-hidden="true" />
+          <p>
+            Online booking for hotels opens soon. Pick a room and send it to our team as an
+            enquiry, and we will confirm availability and book it for you.
+          </p>
         </div>
       ) : null}
 
@@ -367,8 +390,11 @@ export function StandaloneHotelRates({
                   <tbody className="divide-y divide-border-soft">
                     {group.rates.map((rate) => {
                       const isLoading = state.rateId === rate.rateId;
+                      const rowError = state.errorRateId === rate.rateId ? state.error : null;
+                      const enquiryHref = buildEnquiryHref(enquiryParams, rate, group.title);
                       return (
-                        <tr key={rate.rateId} className="align-top">
+                        <Fragment key={rate.rateId}>
+                        <tr className="align-top">
                           <td className="px-3 py-3">
                             <p className="font-black">{rate.roomName ?? group.title}</p>
                             <div className="mt-1 flex flex-wrap gap-1.5 text-xs font-semibold text-brand-navy/55 dark:text-white/55">
@@ -398,17 +424,44 @@ export function StandaloneHotelRates({
                             </span>
                           </td>
                           <td className="px-3 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => selectRate(rate.rateId)}
-                              disabled={Boolean(state.rateId)}
-                              className="inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-extrabold text-white transition hover:bg-brand-blue-strong disabled:cursor-not-allowed disabled:opacity-55 dark:bg-brand-sand dark:text-brand-navy"
-                            >
-                              {isLoading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-                              {isLoading ? "Confirming" : "Choose"}
-                            </button>
+                            {bookingEnabled ? (
+                              <button
+                                type="button"
+                                onClick={() => selectRate(rate.rateId)}
+                                disabled={Boolean(state.rateId)}
+                                className="inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-extrabold text-white transition hover:bg-brand-blue-strong disabled:cursor-not-allowed disabled:opacity-55 dark:bg-brand-sand dark:text-brand-navy"
+                              >
+                                {isLoading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+                                {isLoading ? "Confirming" : "Choose"}
+                              </button>
+                            ) : (
+                              <Link
+                                href={enquiryHref}
+                                className="inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-extrabold text-white transition hover:bg-brand-blue-strong dark:bg-brand-sand dark:text-brand-navy"
+                              >
+                                <Send className="size-4" aria-hidden="true" />
+                                Enquire
+                              </Link>
+                            )}
                           </td>
                         </tr>
+                        {rowError ? (
+                          <tr>
+                            <td colSpan={6} className="px-3 pb-3 pt-0">
+                              <div
+                                role="alert"
+                                className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-lg border border-red-500/20 bg-red-500/8 p-3 text-sm font-semibold text-red-700 dark:text-red-200"
+                              >
+                                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                <p className="min-w-0 flex-1">{rowError}</p>
+                                <Link href={enquiryHref} className="font-black text-brand-blue underline-offset-2 hover:underline dark:text-brand-sand">
+                                  Send an enquiry
+                                </Link>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : null}
+                        </Fragment>
                       );
                     })}
                   </tbody>
@@ -667,4 +720,26 @@ function countNights(checkIn?: string, checkOut?: string): number | null {
   const b = new Date(checkOut).getTime();
   if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) return null;
   return Math.round((b - a) / 86_400_000);
+}
+
+const MAX_ROOM_PREFERENCE_LENGTH = 240;
+
+/** Link to the hotel enquiry form, prefilled with this hotel, stay and rate. */
+function buildEnquiryHref(
+  base: Record<string, string>,
+  rate: HotelRateDTO,
+  fallbackRoomName: string,
+): string {
+  const params = new URLSearchParams(base);
+  const room = [
+    rate.roomName ?? fallbackRoomName,
+    rate.boardBasis,
+    Number.isFinite(rate.priceAmount)
+      ? `quoted ${rate.currency} ${rate.priceAmount.toLocaleString("en")}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" - ");
+  if (room) params.set("room", room.slice(0, MAX_ROOM_PREFERENCE_LENGTH));
+  return `/enquire/hotel?${params.toString()}`;
 }

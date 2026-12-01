@@ -79,6 +79,8 @@ import type { CheckoutGuestRoom } from "@/types/itinerary";
 
 export const HOTEL_CHECKOUT_COOKIE = "flytime_hotel_checkout";
 export const HOTEL_CHECKOUT_TTL_SECONDS = 30 * 60;
+export const STANDALONE_BOOKING_DISABLED_PUBLIC_MESSAGE =
+  "Online booking isn't available for this hotel yet. Send us an enquiry and our team will book it for you.";
 export const STANDALONE_PREBOOK_PUBLIC_ERROR_MESSAGE =
   "The hotel rate cannot be booked right now.";
 
@@ -337,10 +339,9 @@ export async function startStandaloneHotelPrebook(input: {
 }): Promise<StandaloneHotelPrebookResult> {
   const disabled = getStandaloneHotelBookingDisabledReason();
   if (disabled) {
-    throw new StandaloneHotelBookingError(
-      503,
-      `Hotel booking is not enabled: ${disabled}.`,
-    );
+    // The reason names env flags: keep it in server logs, never in the response.
+    console.info("[standalone.hotel.prebook] booking disabled", { reason: disabled });
+    throw new StandaloneHotelBookingError(503, STANDALONE_BOOKING_DISABLED_PUBLIC_MESSAGE);
   }
 
   const userIp = extractTrustedUserIp(input.headers);
@@ -735,10 +736,8 @@ export async function createStandaloneHotelStripeSession(input: {
 
   const disabled = getStandaloneHotelBookingDisabledReason();
   if (disabled) {
-    throw new StandaloneHotelBookingError(
-      503,
-      `Hotel booking is not enabled: ${disabled}.`,
-    );
+    console.info("[standalone.hotel.stripe] booking disabled", { reason: disabled });
+    throw new StandaloneHotelBookingError(503, STANDALONE_BOOKING_DISABLED_PUBLIC_MESSAGE);
   }
 
   const row = await loadStandaloneSession(input.checkoutId, input.checkoutToken);
@@ -1073,9 +1072,10 @@ export async function tokenizeStandaloneHotelNowCard(input: {
 }): Promise<{ ok: true }> {
   const disabled = getStandaloneNowPaymentDisabledReason();
   if (disabled) {
+    console.info("[standalone.hotel.now] card payment disabled", { reason: disabled });
     throw new StandaloneHotelBookingError(
       503,
-      `Card payment is not enabled: ${disabled}.`,
+      STANDALONE_BOOKING_DISABLED_PUBLIC_MESSAGE,
       "etg_now_disabled",
     );
   }
@@ -1216,9 +1216,10 @@ export async function finishStandaloneHotelNowBooking(input: {
 }> {
   const disabled = getStandaloneNowPaymentDisabledReason();
   if (disabled) {
+    console.info("[standalone.hotel.now] card payment disabled", { reason: disabled });
     throw new StandaloneHotelBookingError(
       503,
-      `Card payment is not enabled: ${disabled}.`,
+      STANDALONE_BOOKING_DISABLED_PUBLIC_MESSAGE,
       "etg_now_disabled",
     );
   }

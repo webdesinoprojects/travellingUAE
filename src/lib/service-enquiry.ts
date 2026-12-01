@@ -1,7 +1,7 @@
 /**
  * Shared, config-driven enquiry forms for services that have no live provider
  * yet (flights, transfers, car rental, insurance, customised packages, assist
- * service, cruise).
+ * service, cruise), plus hotel enquiries used while online hotel booking is off.
  *
  * Pure module: imported by the client form AND the server mutation, so both
  * sides run exactly the same validation. Do not add `server-only` or any
@@ -15,7 +15,8 @@ export type ServiceEnquiryKey =
   | "insurance"
   | "customized-packages"
   | "assist-service"
-  | "cruise";
+  | "cruise"
+  | "hotel";
 
 export type EnquiryFieldType =
   | "text"
@@ -409,6 +410,34 @@ export const SERVICE_ENQUIRIES: Record<ServiceEnquiryKey, ServiceEnquiryConfig> 
         ],
       },
       notesField(),
+    ],
+  },
+  hotel: {
+    key: "hotel",
+    label: "Hotel",
+    title: "Book a hotel with our team",
+    intro: "Tell us the hotel and dates and our team will confirm availability and the best rate for you.",
+    subject: "Hotel enquiry",
+    primaryDateField: "checkIn",
+    primaryCountField: "adults",
+    fields: [
+      { key: "hotelName", label: "Hotel", type: "text", maxLength: 160, placeholder: "Hotel name, if you have one in mind", prefill: ["hotel"] },
+      { key: "destination", label: "City or area", type: "text", required: true, minLength: 2, maxLength: 120, placeholder: "Dubai, Abu Dhabi...", prefill: ["destination"] },
+      { key: "checkIn", label: "Check-in", type: "date", required: true, notPast: true, prefill: ["checkIn", "date"] },
+      { key: "checkOut", label: "Check-out", type: "date", required: true, notPast: true, prefill: ["checkOut"] },
+      { key: "rooms", label: "Rooms", type: "number", required: true, min: 1, max: 10, defaultValue: "1", prefill: ["rooms"] },
+      { key: "adults", label: "Adults", type: "number", required: true, min: 1, max: 40, defaultValue: "2", prefill: ["adults", "travelers"] },
+      { key: "children", label: "Children", type: "number", min: 0, max: 20, defaultValue: "0", prefill: ["children"] },
+      { key: "roomPreference", label: "Room and meal preference", type: "text", maxLength: 240, placeholder: "e.g. Double room with breakfast", prefill: ["room"], wide: true },
+      notesField(),
+    ],
+    rules: [
+      {
+        type: "dateOrder",
+        start: "checkIn",
+        end: "checkOut",
+        message: "Check-out can't be before check-in.",
+      },
     ],
   },
 };
