@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { HeroSearch } from "@/components/home/HeroSearch";
-import { getPublicTripDestinations } from "@/server/public/dal";
+import type { HeroSearchService } from "@/lib/hero-search";
 import type { PublicHeroMedia } from "@/types/home";
 import type { SearchServiceKey } from "@/types/travel";
 
@@ -14,18 +14,12 @@ type HeroProps = {
       label: string;
     }>;
     serviceLabels: Partial<Record<SearchServiceKey, string>>;
-    moreLabel: string;
   };
   media: PublicHeroMedia;
-  initialService: SearchServiceKey;
+  initialService: HeroSearchService;
 };
 
-export async function Hero({ copy, media, initialService }: HeroProps) {
-  const destinations = await getPublicTripDestinations();
-  const destinationOptions = destinations.map(({ slug, name }) => ({
-    slug,
-    name,
-  }));
+export function Hero({ copy, media, initialService }: HeroProps) {
 
   return (
     <section className="relative min-h-[760px] bg-brand-navy text-white">
@@ -59,9 +53,7 @@ export async function Hero({ copy, media, initialService }: HeroProps) {
           <div className="mx-auto w-full max-w-6xl">
             <HeroSearch
               key={initialService}
-              destinations={destinationOptions}
               initialService={initialService}
-              moreLabel={copy.moreLabel}
               serviceLabels={copy.serviceLabels}
             />
           </div>

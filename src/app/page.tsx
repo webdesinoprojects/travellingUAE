@@ -1,8 +1,6 @@
 import { EsimPromoSection } from "@/components/home/EsimPromoSection";
 import { Hero } from "@/components/home/Hero";
-import { PackageBento } from "@/components/home/PackageBento";
-import { ServicesStrip } from "@/components/home/ServicesStrip";
-import { SmartExclusives } from "@/components/home/SmartExclusives";
+import { isHeroSearchService, type HeroSearchService } from "@/lib/hero-search";
 import { Testimonials } from "@/components/home/Testimonials";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { getEsimPromoContent } from "@/server/public/esim-promo";
@@ -19,22 +17,6 @@ type HomeProps = {
     service?: string | string[];
   }>;
 };
-
-const serviceKeys = new Set<SearchServiceKey>([
-  "flight",
-  "hotel",
-  "packages",
-  "wellness",
-  "hajj-umrah",
-  "visa",
-  "transfers",
-  "car-rental",
-  "insurance",
-  "cruise",
-  "customized-packages",
-  "assist-service",
-  "e-sim",
-]);
 
 const serviceLabelMessages: Record<
   SearchServiceKey,
@@ -61,12 +43,13 @@ const serviceLabelMessages: Record<
   "e-sim": { key: "nav.eSim", fallback: "E-SIM" },
 };
 
-function getInitialService(service?: string | string[]): SearchServiceKey {
+/**
+ * The homepage search only offers hotels and eSIMs. Any other `?service=`
+ * (old links, the navbar's flight/holiday shortcuts) opens the hotel tab.
+ */
+function getInitialService(service?: string | string[]): HeroSearchService {
   const value = Array.isArray(service) ? service[0] : service;
-
-  return serviceKeys.has(value as SearchServiceKey)
-    ? (value as SearchServiceKey)
-    : "packages";
+  return isHeroSearchService(value) ? value : "hotel";
 }
 
 export default async function Home({ searchParams }: HomeProps) {
@@ -88,12 +71,6 @@ export default async function Home({ searchParams }: HomeProps) {
       "home",
       "hero.quickAccess",
       "Quick access",
-    ),
-    moreLabel: readPublicMessage(
-      commonTranslations,
-      "common",
-      "nav.more",
-      "More",
     ),
     serviceLabels: Object.fromEntries(
       Object.entries(serviceLabelMessages).map(([service, message]) => [
@@ -145,24 +122,11 @@ export default async function Home({ searchParams }: HomeProps) {
           media={homeContent.hero}
           initialService={getInitialService(params.service)}
         />
-        {homeContent.exclusives.length > 0 ? (
-          <SmartExclusives
-            items={homeContent.exclusives}
-            section={homeContent.picksSection}
-          />
-        ) : null}
-        {homeContent.bentoPackages.length > 0 ? (
-          <PackageBento
-            packages={homeContent.bentoPackages}
-            section={homeContent.routesSection}
-          />
-        ) : null}
-        {homeContent.services.length > 0 ? (
-          <ServicesStrip
-            services={homeContent.services}
-            section={homeContent.servicesSection}
-          />
-        ) : null}
+        {/*
+          Only hotels and eSIMs are on sale right now, so the package/picks/
+          services sections (SmartExclusives, PackageBento, ServicesStrip) are
+          not rendered. Their CMS data and components are unchanged.
+        */}
         <EsimPromoSection content={esimPromo} />
         {homeContent.testimonials.length > 0 ? (
           <Testimonials
