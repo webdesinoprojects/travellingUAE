@@ -382,7 +382,7 @@ export function ServiceEnquiryForm({
             </FieldSet>
 
             {/* Honeypot: hidden from people and assistive tech, bots tend to fill it. */}
-            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <div aria-hidden="true" className="absolute -left-2499.75 h-px w-px overflow-hidden">
               <label>
                 Website
                 <input
