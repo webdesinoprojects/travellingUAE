@@ -17,6 +17,10 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import {
+  BookPackageButton,
+  type PackageBookingMode,
+} from "@/components/trips/BookPackageButton";
 import { TripGallery } from "@/components/trips/TripGallery";
 import { TripItineraryPlanner } from "@/components/trips/TripItineraryPlanner";
 import type { TripItineraryDTO } from "@/types/itinerary";
@@ -26,9 +30,19 @@ type TripDetailProps = {
   destination: TripDestination;
   pkg: TripPackage;
   itinerary?: TripItineraryDTO | null;
+  /** Omitted for the admin draft preview, which must not be bookable. */
+  bookingMode?: PackageBookingMode;
+  enquiryHref?: string;
 };
 
-export function TripDetail({ destination, pkg, itinerary }: TripDetailProps) {
+export function TripDetail({
+  destination,
+  pkg,
+  itinerary,
+  bookingMode,
+  enquiryHref,
+}: TripDetailProps) {
+  const hasBuilder = Boolean(itinerary?.segments.length);
   const fallbackItinerary = getDetailItineraryDays(pkg);
   const recommended = destination.packages
     .filter((item) => item.slug !== pkg.slug)
@@ -88,6 +102,8 @@ export function TripDetail({ destination, pkg, itinerary }: TripDetailProps) {
                 tripSlug={pkg.slug}
                 itinerary={itinerary}
                 basePrice={pkg.price}
+                bookingMode={bookingMode ?? "enquiry"}
+                enquiryHref={enquiryHref ?? "/enquire/customized-packages"}
               />
             ) : (
               <ItinerarySection days={fallbackItinerary} images={pkg.gallery} />
@@ -95,7 +111,13 @@ export function TripDetail({ destination, pkg, itinerary }: TripDetailProps) {
             <FinePrintSection pkg={pkg} />
           </article>
 
-          <BookingCard pkg={pkg} />
+          <BookingCard
+            pkg={pkg}
+            destinationSlug={destination.slug}
+            bookingMode={bookingMode}
+            enquiryHref={enquiryHref}
+            hasBuilder={hasBuilder}
+          />
         </section>
 
         <RecommendedTrips
@@ -333,7 +355,19 @@ function ItinerarySection({
   );
 }
 
-function BookingCard({ pkg }: { pkg: TripPackage }) {
+function BookingCard({
+  pkg,
+  destinationSlug,
+  bookingMode,
+  enquiryHref,
+  hasBuilder,
+}: {
+  pkg: TripPackage;
+  destinationSlug: string;
+  bookingMode?: PackageBookingMode;
+  enquiryHref?: string;
+  hasBuilder: boolean;
+}) {
   const oldPrice = `SAR${Math.round(pkg.priceAmount * 1.18).toLocaleString("en-US")}`;
 
   return (
@@ -390,12 +424,26 @@ function BookingCard({ pkg }: { pkg: TripPackage }) {
             <BookingFeature icon={Route} label="Tours" value="Expert guide" />
           </div>
 
-          <a
-            href="#trip-builder"
-            className="mt-5 flex h-12 items-center justify-center rounded-lg bg-brand-navy text-sm font-extrabold text-white transition hover:bg-brand-blue dark:bg-brand-sand dark:text-brand-navy"
-          >
-            Customize Trip
-          </a>
+          <div className="mt-5 grid gap-3">
+            {bookingMode && enquiryHref ? (
+              <BookPackageButton
+                mode={bookingMode}
+                destinationSlug={destinationSlug}
+                tripSlug={pkg.slug}
+                enquiryHref={enquiryHref}
+                label={bookingMode === "checkout" ? "Book this package" : "Enquire about this package"}
+              />
+            ) : null}
+            {/* Only offer customising when the option builder is on the page. */}
+            {hasBuilder ? (
+              <a
+                href="#trip-builder"
+                className="flex h-12 items-center justify-center rounded-lg border border-border-soft text-sm font-extrabold text-brand-navy transition hover:border-brand-blue dark:text-white"
+              >
+                Customize Trip
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
     </aside>

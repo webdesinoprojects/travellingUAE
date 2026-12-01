@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TripDetail } from "@/components/trips/TripDetail";
 import { getTripItineraryDTO } from "@/server/itinerary/dal";
+import { hasSupabaseAdminEnv } from "@/server/supabase/client";
 import {
   getPublicTripDestination,
   getPublicTripPackage,
@@ -43,11 +44,22 @@ export default async function TripPackagePage({
     notFound();
   }
 
+  // Online checkout needs the database (selection sessions + bookings).
+  // Without it, "Book this package" falls back to the enquiry form.
+  const bookingMode = hasSupabaseAdminEnv() ? "checkout" : "enquiry";
+  const enquiryParams = new URLSearchParams({
+    destination: tripDestination.name,
+    notes: `I would like to book the "${pkg.title}" package (${pkg.durationLabel}).`,
+  });
+  const enquiryHref = `/enquire/customized-packages?${enquiryParams.toString()}`;
+
   return (
     <TripDetail
       destination={tripDestination}
       pkg={pkg}
       itinerary={itinerary}
+      bookingMode={bookingMode}
+      enquiryHref={enquiryHref}
     />
   );
 }

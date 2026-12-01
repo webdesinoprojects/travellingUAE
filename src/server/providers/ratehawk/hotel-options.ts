@@ -132,7 +132,17 @@ export async function buildLiveHotelQuotes(
       return quote;
     });
 
-  return enriched
+  const quotes = enriched
     .filter((quote): quote is LiveHotelQuote => quote !== null)
     .slice(0, limit);
+
+  // Hotels without local static content are dropped above. If that removed
+  // every result, the static sync is missing or stale, not a sold-out region.
+  if (cheapest.length > 0 && quotes.length === 0) {
+    console.warn(
+      `[hotels.search] RateHawk returned ${cheapest.length} priced hotels for region ${input.regionId}, but none have local content in provider_hotel_content. Run \`npm run sync:ratehawk:full\`.`,
+    );
+  }
+
+  return quotes;
 }

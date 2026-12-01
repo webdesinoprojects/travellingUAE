@@ -234,7 +234,7 @@ function TravelerPopover({
   onUpdate: (id: string, patch: Partial<Omit<Room, "id">>) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const countries = useMemo(() => getCountryOptions("en"), []);
+  const countries = useMemo(() => getCountryOptions(), []);
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverId = useId();
 

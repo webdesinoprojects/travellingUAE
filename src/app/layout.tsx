@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { cookies } from "next/headers";
 import { AppChrome } from "@/components/layout/AppChrome";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { getPublicHeaderNavigation } from "@/server/public/cms";
 import {
   getPublicLocales,
@@ -99,6 +100,11 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${manrope.variable} ${sora.variable} h-full scroll-smooth antialiased`}
     >
+      <head>
+        {/* Apply the saved/system theme before first paint: avoids a light
+            flash for dark-mode users. ThemeToggle reads the same class. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full bg-background text-foreground">
         <AppChrome
           currentLocale={currentLocale}

@@ -48,6 +48,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Bookings", href: "/admin/bookings", icon: Inbox },
+  { label: "Service Enquiries", href: "/admin/service-enquiries", icon: Inbox },
   {
     label: "Hajj & Umrah",
     href: "/admin/hajj-umrah",

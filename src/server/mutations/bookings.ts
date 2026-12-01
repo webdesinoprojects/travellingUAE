@@ -362,7 +362,7 @@ export async function getBookingPaymentForSuccessPage({
   if (bookingResult.error) throw bookingResult.error;
   if (!bookingResult.data) return { status: "not_found" };
 
-  const row = bookingResult.data as {
+  let row = bookingResult.data as {
     id: string;
     payment_status: string | null;
     customer_name: string;
@@ -371,6 +371,29 @@ export async function getBookingPaymentForSuccessPage({
     paid_currency: string | null;
     travel_date: string | null;
   };
+
+  // The webhook is the primary way a booking becomes paid, but it can arrive
+  // after the customer is redirected here (or not at all if the endpoint is
+  // misconfigured). Ask Stripe directly so a paying customer never gets stuck
+  // on "Confirming your payment". "failed" is included because a customer can
+  // retry with another card on the same Checkout session after a decline.
+  if (row.payment_status === "pending" || row.payment_status === "failed") {
+    const confirmed = await confirmPaidFromStripe({
+      bookingId: row.id,
+      stripeSessionId,
+    });
+
+    if (confirmed) {
+      const refreshed = await supabase
+        .from("bookings")
+        .select("id, payment_status, customer_name, customer_email, paid_amount, paid_currency, travel_date")
+        .eq("id", row.id)
+        .single();
+
+      if (refreshed.error) throw refreshed.error;
+      row = refreshed.data as typeof row;
+    }
+  }
 
   if (row.payment_status === "paid") {
     return {
@@ -386,6 +409,53 @@ export async function getBookingPaymentForSuccessPage({
   }
 
   return { status: (row.payment_status as "pending" | "failed" | "expired") ?? "not_found" };
+}
+
+/**
+ * Checks the Checkout session with Stripe and, when Stripe reports it paid
+ * for this exact booking, records the payment the same way the webhook does
+ * (updatePaymentStatusBySession is idempotent and never downgrades "paid").
+ * Returns true when the booking was confirmed as paid. Any Stripe error is
+ * logged and treated as "not confirmed yet", so the page falls back to the
+ * pending state instead of failing.
+ */
+async function confirmPaidFromStripe({
+  bookingId,
+  stripeSessionId,
+}: {
+  bookingId: string;
+  stripeSessionId: string;
+}): Promise<boolean> {
+  const { getStripe, hasStripeEnv } = await import("@/server/payments/stripe");
+
+  if (!hasStripeEnv()) {
+    return false;
+  }
+
+  try {
+    const session = await getStripe().checkout.sessions.retrieve(stripeSessionId);
+
+    // The session must belong to this booking (set server-side at creation),
+    // so a session id from another booking can't mark this one paid.
+    if (session.metadata?.booking_id !== bookingId || session.payment_status !== "paid") {
+      return false;
+    }
+
+    await updatePaymentStatusBySession({
+      stripeSessionId: session.id,
+      paymentStatus: "paid",
+      stripePaymentIntentId:
+        typeof session.payment_intent === "string" ? session.payment_intent : null,
+      paidAmountUnits: session.amount_total ?? null,
+      paidCurrency: session.currency ?? null,
+    });
+
+    return true;
+  } catch (error) {
+    const { logServerError } = await import("@/server/http/response");
+    logServerError("checkout.success.stripe-confirm", error);
+    return false;
+  }
 }
 
 // Shared helpers.

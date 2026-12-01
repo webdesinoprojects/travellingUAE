@@ -60,6 +60,21 @@ export class RateHawkError extends Error {
   }
 }
 
+/**
+ * Credentials for the active env, or a typed `not_configured` error so callers
+ * (and `mapProviderError`) can tell "keys missing" apart from a provider outage.
+ */
+function requireRateHawkConfig(): RateHawkConfig {
+  try {
+    return getRateHawkConfig();
+  } catch {
+    throw new RateHawkError(
+      "not_configured",
+      "RateHawk credentials are not configured for the active RATEHAWK_ENV",
+    );
+  }
+}
+
 export type RateLimitSnapshot = {
   limit: number | null;
   remaining: number | null;
@@ -643,7 +658,7 @@ export async function rateHawkBookingRequest(
   body: Record<string, unknown>,
   options?: { timeoutMs?: number; signal?: AbortSignal },
 ): Promise<RawBookingEnvelope> {
-  const config = getRateHawkConfig();
+  const config = requireRateHawkConfig();
   return rawEnvelopeRequest({
     authConfig: config,
     baseUrl: config.baseUrl,
@@ -668,7 +683,7 @@ export async function payotaCardTokenRequest(
   body: Record<string, unknown>,
   options?: { timeoutMs?: number; signal?: AbortSignal },
 ): Promise<RawBookingEnvelope> {
-  const config = getRateHawkConfig();
+  const config = requireRateHawkConfig();
   return rawEnvelopeRequest({
     authConfig: config,
     baseUrl: getPayotaBaseUrl(),
@@ -687,7 +702,7 @@ export async function rateHawkRequest<T>(
   path: string,
   options: RateHawkRequestOptions = {},
 ): Promise<RateHawkResponse<T>> {
-  const config = getRateHawkConfig();
+  const config = requireRateHawkConfig();
   const host = config.baseUrl;
 
   if (!breakerAllows(host)) {

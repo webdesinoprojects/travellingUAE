@@ -9,6 +9,8 @@
 
 import { createClient } from "@supabase/supabase-js";
 
+import { assertTestDatabase } from "./lib/test-database-guard.mjs";
+
 import { globalVisaPage, gulfVisaPage } from "../src/data/visa.ts";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,6 +18,9 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) {
   throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
 }
+
+// Upserts overwrite visa pages the client may have edited in the admin CMS.
+assertTestDatabase(url, "seed-visa-cms");
 
 const supabase = createClient(url, key, {
   auth: { autoRefreshToken: false, persistSession: false },

@@ -1,3 +1,12 @@
+-- ============================================================================
+-- TEST DATABASES ONLY. Never apply this file to the client's live project.
+-- It inserts demo destinations, trips, itinerary options and CMS rows.
+-- Use it only with your own Supabase project or local Supabase:
+--   npm run db:reset                         (local Supabase)
+--   supabase db push --include-seed          (your own test project)
+-- For the client's live project, push migrations WITHOUT --include-seed.
+-- ============================================================================
+
 -- Development/demo seed for backend API testing.
 -- Run only after both migrations have been applied.
 

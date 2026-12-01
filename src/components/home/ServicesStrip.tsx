@@ -65,7 +65,7 @@ export function ServicesStrip({ services, section }: ServicesStripProps) {
                   ) : null}
                 </div>
                 <Link
-                  href="/#contact"
+                  href="/enquire"
                   aria-label={`Enquire about ${service.title}`}
                   className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-blue text-white transition hover:bg-brand-navy dark:bg-brand-sand dark:text-brand-navy"
                 >

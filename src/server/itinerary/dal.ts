@@ -12,6 +12,7 @@ import { logServerError } from "@/server/http/response";
 import {
   getSupabaseAdminClient,
   getSupabasePublicServerClient,
+  hasSupabasePublicEnv,
 } from "@/server/supabase/client";
 import { isRateHawkConfigured } from "@/server/providers/ratehawk/config";
 import { RateHawkError } from "@/server/providers/ratehawk/client";
@@ -190,6 +191,12 @@ export async function getTripItineraryDTO(
   destinationSlug: string,
   tripSlug: string,
 ): Promise<TripItineraryDTO | null> {
+  // Without Supabase (local static-fallback mode) there is no itinerary to
+  // load; TripDetail renders the static trip instead of crashing the page.
+  if (!hasSupabasePublicEnv()) {
+    return null;
+  }
+
   const context = await getTripContext(destinationSlug, tripSlug, false);
 
   if (!context) {
@@ -441,6 +448,88 @@ export async function selectSegmentOption({
     sessionToken,
     maxAge: SESSION_TTL_SECONDS,
   };
+}
+
+/**
+ * "Book this package": opens (or refreshes) a checkout session for the trip
+ * as published, without requiring the customer to change any option.
+ *
+ * - Reuses the caller's existing session for this trip, so options they
+ *   already changed are kept.
+ * - If the cookie belongs to another trip's session, a new token is issued
+ *   instead of re-pointing that session (which would mix selections).
+ * - Default options are part of the base price, so an empty selection list is
+ *   a valid booking of the package as-is.
+ */
+export async function startPackageCheckout({
+  destinationSlug,
+  tripSlug,
+  request,
+  cookieStore,
+}: {
+  destinationSlug: string;
+  tripSlug: string;
+  request: Request;
+  cookieStore: SelectionCookieStore;
+}): Promise<{ sessionToken: string; maxAge: number } | null> {
+  const body = await readJsonObject(request).catch(() => ({}) as Record<string, unknown>);
+  const travelersCount = Math.round(
+    readNumber(body, "travelersCount", { min: 1, max: 50, fallback: 1 }) ?? 1,
+  );
+
+  const context = await getTripContext(destinationSlug, tripSlug, true);
+
+  if (!context) {
+    return null;
+  }
+
+  const supabase = getSupabaseAdminClient();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
+  const existingToken = cookieStore.get(SESSION_COOKIE)?.value;
+
+  if (existingToken) {
+    const existing = await supabase
+      .from("trip_option_selection_sessions")
+      .select("id,trip_id,status")
+      .eq("session_token_hash", hashSelectionSessionToken(existingToken))
+      .maybeSingle();
+
+    if (existing.error) {
+      throw existing.error;
+    }
+
+    const row = existing.data as { id: string; trip_id: string; status: string } | null;
+
+    if (row && row.trip_id === context.tripId && row.status === "draft") {
+      const refreshed = await supabase
+        .from("trip_option_selection_sessions")
+        .update({ travelers_count: travelersCount, expires_at: expiresAt })
+        .eq("id", row.id);
+
+      if (refreshed.error) {
+        throw refreshed.error;
+      }
+
+      return { sessionToken: existingToken, maxAge: SESSION_TTL_SECONDS };
+    }
+  }
+
+  const sessionToken = randomBytes(32).toString("base64url");
+  const inserted = await supabase.from("trip_option_selection_sessions").insert({
+    trip_id: context.tripId,
+    session_token_hash: hashSelectionSessionToken(sessionToken),
+    status: "draft",
+    travelers_count: travelersCount,
+    travel_date: context.startDate ?? null,
+    currency: context.currency,
+    expires_at: expiresAt,
+  });
+
+  if (inserted.error) {
+    throw inserted.error;
+  }
+
+  return { sessionToken, maxAge: SESSION_TTL_SECONDS };
 }
 
 async function getTripContext(
@@ -2278,11 +2367,9 @@ export async function getCheckoutSummary({
     metadata: Record<string, unknown> | null;
   };
 
+  // An empty list is valid: the customer is booking the package as published
+  // ("Book this package"), with default options included in the base price.
   const selectionRows = (selectionsResult.data ?? []) as unknown as SelectionRow[];
-
-  if (selectionRows.length === 0) {
-    return null;
-  }
 
   // Batch-load segment titles.
   const segmentIds = [...new Set(selectionRows.map((r) => r.segment_id))];

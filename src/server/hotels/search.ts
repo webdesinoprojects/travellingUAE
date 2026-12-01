@@ -10,6 +10,7 @@ import {
   getLocalHotelRichContent,
   type LocalHotelContent,
 } from "@/server/hotels/content";
+import { getRateHawkReadiness } from "@/server/providers/ratehawk/config";
 import { buildLiveHotelQuotes, buildRequestHash } from "@/server/providers/ratehawk/hotel-options";
 import {
   mapMealToBoardBasis,
@@ -149,6 +150,8 @@ export async function getHotelDestinationSuggestions(
     return local;
   }
 
+  await warnIfAutocompleteIndexEmpty(providerId);
+
   if (
     (process.env.RATEHAWK_AUTOCOMPLETE_LIVE_FALLBACK_ENABLED ?? "")
       .trim()
@@ -186,6 +189,7 @@ export async function createHotelSearch(input: HotelSearchInput) {
   const normalized = normalizeSearchInput(input);
   const admin = getSupabaseAdminClient();
   const context = await resolveProviderDestination(normalized);
+  assertRateHawkConfigured();
   const token = randomBytes(32).toString("base64url");
   const sessionTokenHash = hashToken(token);
   const exactHotel = buildExactHotelSelection(normalized, context.regionId);
@@ -764,6 +768,50 @@ async function resolveProviderDestination(input: {
     providerId: provider.data.id as string,
     regionId: Number(mapping.data.external_region_id),
   };
+}
+
+/**
+ * Fail before writing a search session when the provider keys are missing, so
+ * every attempt doesn't leave a "failed" `hotel_search_sessions` row behind.
+ * Logs env var names only, never values.
+ */
+function assertRateHawkConfigured() {
+  const readiness = getRateHawkReadiness();
+  if (readiness.configured) return;
+
+  console.warn(
+    `[hotels.search] RateHawk is not configured for RATEHAWK_ENV=${readiness.env}; missing: ${readiness.missing.join(", ")}`,
+  );
+  throw new HotelSearchError(503, "Hotel search is not available right now.");
+}
+
+let autocompleteIndexCheckedAt = 0;
+
+/**
+ * Suggestions come only from the local autocomplete table, so an empty table
+ * looks exactly like "no matching places". Warn (at most every 10 minutes)
+ * when the RateHawk static sync has never filled it.
+ */
+async function warnIfAutocompleteIndexEmpty(providerId: string) {
+  const now = Date.now();
+  if (now - autocompleteIndexCheckedAt < 10 * 60 * 1000) return;
+  autocompleteIndexCheckedAt = now;
+
+  try {
+    const { count, error } = await getSupabaseAdminClient()
+      .from("provider_hotel_autocomplete_index")
+      .select("provider_id", { count: "exact", head: true })
+      .eq("provider_id", providerId);
+
+    if (error) throw error;
+    if (count === 0) {
+      console.warn(
+        "[hotels.suggest] provider_hotel_autocomplete_index is empty, so every destination search returns no suggestions. Run `npm run sync:ratehawk:full` (needs RateHawk keys in .env).",
+      );
+    }
+  } catch (error) {
+    logServerError("hotels.suggest.index-check", error);
+  }
 }
 
 async function getRateHawkProviderId(): Promise<string> {
