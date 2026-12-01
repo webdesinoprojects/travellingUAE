@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, MapPin, Search } from "lucide-react";
+import { Building2, Loader2, MapPin, Search } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -67,13 +67,14 @@ export function HotelDestinationCombobox({ value, onChange }: Props) {
         if (!response.ok || !payload.ok || !Array.isArray(payload.data)) {
           throw new Error("Location search failed");
         }
+        const ordered = orderSuggestions(payload.data);
         queryCache.set(normalized, {
-          data: payload.data,
+          data: ordered,
           expiresAt: Date.now() + QUERY_CACHE_TTL_MS,
         });
         pruneQueryCache();
-        setSuggestions(payload.data);
-        setActiveIndex(payload.data.length ? 0 : -1);
+        setSuggestions(ordered);
+        setActiveIndex(ordered.length ? 0 : -1);
         setOpen(true);
       } catch {
         if (!controller.signal.aborted) {
@@ -154,7 +155,7 @@ export function HotelDestinationCombobox({ value, onChange }: Props) {
             }}
             onFocus={() => suggestions.length && setOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search city or destination"
+            placeholder="City, area or hotel name"
             autoComplete="off"
             className="block w-full bg-transparent text-sm font-extrabold outline-none placeholder:text-brand-blue/45"
           />
@@ -173,25 +174,45 @@ export function HotelDestinationCombobox({ value, onChange }: Props) {
           className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-40 max-h-72 overflow-y-auto rounded-lg border border-brand-blue/15 bg-white p-2 text-brand-navy shadow-2xl"
         >
           {suggestions.length ? (
-            suggestions.map((suggestion, index) => (
-              <button
-                id={`${listId}-${index}`}
-                key={`${suggestion.type}:${suggestion.hotelId ?? suggestion.hid ?? suggestion.regionId}:${index}`}
-                type="button"
-                role="option"
-                aria-selected={index === activeIndex}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => select(suggestion)}
-                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-sm font-bold transition ${
-                  index === activeIndex ? "bg-brand-sky" : "hover:bg-brand-sky/55"
-                }`}
-              >
-                <span>{suggestion.name}</span>
-                <span className="text-xs uppercase text-brand-blue/60">
-                  {suggestion.countryCode ?? suggestion.type}
-                </span>
-              </button>
-            ))
+            suggestions.map((suggestion, index) => {
+              const isHotel = suggestion.type === "hotel";
+              const Icon = isHotel ? Building2 : MapPin;
+              const startsGroup =
+                index === 0 || isHotel !== (suggestions[index - 1].type === "hotel");
+              return (
+                <div key={`${suggestion.type}:${suggestion.hotelId ?? suggestion.hid ?? suggestion.regionId}:${index}`}>
+                  {startsGroup ? (
+                    <p
+                      aria-hidden="true"
+                      className={`px-3 pb-1 text-[11px] font-black uppercase tracking-[0.12em] text-brand-blue/55 ${
+                        index === 0 ? "pt-1" : "mt-1 border-t border-brand-blue/10 pt-2"
+                      }`}
+                    >
+                      {isHotel ? "Hotels" : "Cities & areas"}
+                    </p>
+                  ) : null}
+                  <button
+                    id={`${listId}-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => select(suggestion)}
+                    className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm font-bold transition ${
+                      index === activeIndex ? "bg-brand-sky" : "hover:bg-brand-sky/55"
+                    }`}
+                  >
+                    <Icon aria-hidden="true" className="size-4 shrink-0 text-brand-blue/70" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{suggestion.name}</span>
+                      <span className="block truncate text-xs font-semibold text-brand-blue/60">
+                        {describeSuggestion(suggestion)}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              );
+            })
           ) : (
             <p className="px-3 py-2 text-sm text-brand-blue/65">No locations found.</p>
           )}
@@ -199,6 +220,48 @@ export function HotelDestinationCombobox({ value, onChange }: Props) {
       ) : null}
     </div>
   );
+}
+
+/**
+ * Cities/areas first, then individual hotels, keeping the server's ranking
+ * inside each group. The dropdown renders a heading per group, so the order
+ * here must match what is shown (keyboard indexes follow this array).
+ */
+function orderSuggestions(items: HotelDestinationSuggestion[]) {
+  return [
+    ...items.filter((item) => item.type !== "hotel"),
+    ...items.filter((item) => item.type === "hotel"),
+  ];
+}
+
+const SUGGESTION_TYPE_LABELS: Record<string, string> = {
+  hotel: "Hotel",
+  country: "Country",
+  region: "City or area",
+};
+
+let countryNames: Intl.DisplayNames | null | undefined;
+
+function countryName(code: string | null) {
+  if (!code) return null;
+  if (countryNames === undefined) {
+    try {
+      countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+    } catch {
+      countryNames = null;
+    }
+  }
+  try {
+    return countryNames?.of(code.toUpperCase()) ?? code.toUpperCase();
+  } catch {
+    return code.toUpperCase();
+  }
+}
+
+function describeSuggestion(suggestion: HotelDestinationSuggestion) {
+  const label = SUGGESTION_TYPE_LABELS[suggestion.type] ?? "Destination";
+  const country = suggestion.type === "country" ? null : countryName(suggestion.countryCode);
+  return country ? `${label} · ${country}` : label;
 }
 
 function pruneQueryCache() {

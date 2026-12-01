@@ -138,6 +138,10 @@ export type HotelDetailDTO = {
   expiresAt: string;
   /** Rich static content when available; null for lean/unsynced hotels. */
   staticContent: HotelStaticContentDTO | null;
+  /** Search parameters, so the UI can re-run the search for the whole area. */
+  regionId: number;
+  residency: string;
+  currency: string;
 };
 
 export type StandaloneHotelCheckoutSummaryDTO = {

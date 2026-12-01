@@ -22,7 +22,8 @@
     "seed:home": "node scripts/seed-home-footer.mjs",
     "sync:ratehawk:full": "node scripts/sync-ratehawk-static-content.mjs full",
     "sync:ratehawk:full:resume": "node scripts/sync-ratehawk-static-content.mjs full --resume",
-    "sync:ratehawk:incremental": "node scripts/sync-ratehawk-static-content.mjs incremental"
+    "sync:ratehawk:incremental": "node scripts/sync-ratehawk-static-content.mjs incremental",
+    "sync:ratehawk:rich": "node scripts/sync-ratehawk-static-content.mjs sync-rich-batch"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.3",

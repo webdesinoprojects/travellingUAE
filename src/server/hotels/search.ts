@@ -10,6 +10,7 @@ import {
   getLocalHotelRichContent,
   type LocalHotelContent,
 } from "@/server/hotels/content";
+import { ensureHotelRichContent } from "@/server/hotels/content-refresh";
 import { getRateHawkReadiness } from "@/server/providers/ratehawk/config";
 import { buildLiveHotelQuotes, buildRequestHash } from "@/server/providers/ratehawk/hotel-options";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/server/providers/ratehawk/hotels";
 import { getSupabaseAdminClient } from "@/server/supabase/client";
 import type {
+  HotelStaticContentDTO,
   HotelDetailDTO,
   HotelDestinationSuggestion,
   HotelGuestRoom,
@@ -39,7 +41,7 @@ export const HOTEL_SEARCH_TTL_SECONDS = 30 * 60;
 // live against ETG, so a within-session quote can never be booked stale.
 const QUOTE_TTL_MS = 30 * 60 * 1000;
 const RATEHAWK_PROVIDER_SLUG = "ratehawk-hotel";
-const MAX_RESULTS = 12;
+const MAX_RESULTS = 24;
 const SUGGESTION_TTL_MS = 10 * 60 * 1000;
 const MAX_SUGGESTION_CACHE_ENTRIES = 100;
 const suggestionCache = new Map<
@@ -247,8 +249,10 @@ export async function createHotelSearch(input: HotelSearchInput) {
     };
     const quotes: SearchQuoteSnapshotInput[] = exactHotel
       ? await buildExactHotelQuotes({
-          ...searchInput,
           providerId: context.providerId,
+          regionId: context.regionId,
+          currency: normalized.currency,
+          language: normalized.language,
           exactHotel,
         })
       : await buildLiveHotelQuotes(searchInput, (hotelIds) =>
@@ -352,20 +356,12 @@ export async function getHotelDetail(
   // ETG prohibits caching/reusing Hotelpage responses. Always retrieve a
   // fresh Hotelpage. Rows persisted below are transient selection state only
   // and are never read back to render a later Hotelpage request.
-  const detailQuotes = await createHotelPageQuotes(context, searchQuote);
-
-  // Rich static content (gallery/amenities/description/policies) is best-effort:
-  // a lean/unsynced hotel or a read failure must never break the detail page.
-  let staticContent = null;
-  try {
-    staticContent = await getLocalHotelRichContent(
-      context.provider_id,
-      hotelId,
-      context.language,
-    );
-  } catch (error) {
-    logServerError("hotels.detail.static_content", error);
-  }
+  // Static content loads in parallel so an on-demand content fetch for a
+  // basic (photo-less) hotel adds no wait on top of the live rate check.
+  const [detailQuotes, staticContent] = await Promise.all([
+    createHotelPageQuotes(context, searchQuote),
+    loadDetailStaticContent(context.provider_id, hotelId, context.language),
+  ]);
 
   const rates = detailQuotes.map(mapDetailRate);
 
@@ -381,7 +377,29 @@ export async function getHotelDetail(
     rates: staticContent ? enrichRatesWithStaticRoomGroups(rates, staticContent.roomGroups) : rates,
     expiresAt: context.expires_at,
     staticContent,
+    regionId: Number(context.external_region_id),
+    residency: context.residency,
+    currency: context.currency,
   };
+}
+
+/**
+ * Rich static content (gallery/amenities/description/policies/room groups) is
+ * best-effort: a basic/unsynced hotel or a read failure must never break the
+ * detail page. Basic rows are upgraded from ETG `hotel/info` on first view.
+ */
+async function loadDetailStaticContent(
+  providerId: string,
+  hotelId: string,
+  language: string,
+): Promise<HotelStaticContentDTO | null> {
+  await ensureHotelRichContent({ providerId, hotelId, language });
+  try {
+    return await getLocalHotelRichContent(providerId, hotelId, language);
+  } catch (error) {
+    logServerError("hotels.detail.static_content", error);
+    return null;
+  }
 }
 
 export async function getOwnedHotelSearchSessionForBooking(
@@ -420,36 +438,21 @@ export async function getHotelQuoteSnapshotForBooking({
   return (result.data as unknown as QuoteRow | null) ?? null;
 }
 
+/**
+ * A guest picked one specific hotel from the autocomplete. We do NOT call the
+ * provider here: the hotel detail page always runs a fresh Hotelpage (`hp`)
+ * request, so checking availability during search as well doubled the wait and
+ * spent two calls of the small `hp` rate-limit budget per hotel view. Instead we
+ * persist a rate-less SERP placeholder from local static content and send the
+ * guest straight to the detail page, which shows live rooms or a sold-out state.
+ */
 async function buildExactHotelQuotes(input: {
   providerId: string;
   regionId: number;
-  checkin: string;
-  checkout: string;
-  residency: string;
-  guests: GuestRoom[];
   currency: string;
   language: string;
   exactHotel: ExactHotelSelection;
 }): Promise<SearchQuoteSnapshotInput[]> {
-  const lookupHotelId =
-    input.exactHotel.hotelId ?? String(input.exactHotel.hid ?? "");
-  if (!lookupHotelId) return [];
-
-  const rates = await searchHotelPage({
-    hotelId: lookupHotelId,
-    checkin: input.checkin,
-    checkout: input.checkout,
-    residency: input.residency,
-    guests: input.guests,
-    currency: input.currency,
-    language: input.language,
-  });
-  const bestRate = rates
-    .filter((rate) => rate.priceAmount > 0)
-    .sort((left, right) => left.priceAmount - right.priceAmount)[0];
-
-  if (!bestRate) return [];
-
   const content = await loadExactHotelContent({
     providerId: input.providerId,
     hotelId: input.exactHotel.hotelId,
@@ -479,12 +482,13 @@ async function buildExactHotelQuotes(input: {
       address: content?.address ?? null,
       latitude: content?.latitude ?? null,
       longitude: content?.longitude ?? null,
-      roomName: bestRate.roomName,
-      boardBasis: mapMealToBoardBasis(bestRate.meal),
-      priceAmount: bestRate.priceAmount,
-      currency: bestRate.currency ?? input.currency,
-      searchHash: bestRate.searchHash,
-      matchHash: bestRate.matchHash,
+      roomName: null,
+      boardBasis: null,
+      // No live price yet: rates are fetched on the detail page.
+      priceAmount: 0,
+      currency: input.currency,
+      searchHash: null,
+      matchHash: null,
       selectedHotel,
     },
   ];

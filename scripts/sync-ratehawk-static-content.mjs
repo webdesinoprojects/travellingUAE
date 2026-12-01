@@ -34,7 +34,7 @@ if (!validModes.has(mode)) {
       "  node scripts/sync-ratehawk-static-content.mjs sync-sample [--limit=10] [--scan-limit=500]",
       "  node scripts/sync-ratehawk-static-content.mjs sync-targeted --hotel-ids=id1,id2,id3 [--hids=123,456] [--limit=50] [--scan-limit=200000]",
       "  node scripts/sync-ratehawk-static-content.mjs sync-recent-search-hotels [--limit=50] [--hours=24] [--scan-limit=200000]",
-      "  node scripts/sync-ratehawk-static-content.mjs sync-rich-batch [--max-upserts=10000] [--batch-size=100] [--pause-ms=750] [--inventory=all] [--skip-lines=0] [--start-after-hotel-id=id]",
+      "  node scripts/sync-ratehawk-static-content.mjs sync-rich-batch [--countries=AE,SA] [--max-upserts=10000] [--batch-size=100] [--pause-ms=750] [--inventory=all] [--skip-lines=0] [--start-after-hotel-id=id]",
       "  node scripts/sync-ratehawk-static-content.mjs backfill-regions [--insert-missing]",
     ].join("\n"),
   );
@@ -400,6 +400,7 @@ async function syncRichBatch() {
   const pauseMs = numericOption("pause-ms", RICH_BATCH_DEFAULT_PAUSE_MS, 0, RICH_BATCH_MAX_PAUSE_MS);
   const skipLines = numericOption("skip-lines", 0, 0, RICH_BATCH_MAX_SKIP_LINES);
   const startAfterHotelId = readStartAfterHotelId();
+  const countryFilter = readCountryFilter();
 
   const supabase = createSupabaseClient();
   const provider = await loadProvider(supabase);
@@ -412,6 +413,7 @@ async function syncRichBatch() {
   let skippedForResume = 0;
   let skippedNotUseful = 0;
   let skippedInvalid = 0;
+  let skippedOtherCountry = 0;
   let upserted = 0;
   let batchNumber = 0;
   let batch = [];
@@ -450,6 +452,11 @@ async function syncRichBatch() {
       }
 
       lastProcessedHotelId = row.hotel_id;
+      if (countryFilter && !countryFilter.has(row.region_country_code)) {
+        skipped += 1;
+        skippedOtherCountry += 1;
+        continue;
+      }
       if (!isRichUsefulHotelRow(row)) {
         skipped += 1;
         skippedNotUseful += 1;
@@ -513,12 +520,14 @@ async function syncRichBatch() {
         skip_lines: skipLines,
         start_after_hotel_id: startAfterHotelId,
         start_after_found: startAfterFound,
+        countries: countryFilter ? [...countryFilter] : null,
         scanned,
         upserted,
         skipped,
         skipped_for_resume: skippedForResume,
         skipped_invalid: skippedInvalid,
         skipped_not_useful: skippedNotUseful,
+        skipped_other_country: skippedOtherCountry,
         batches: batchNumber,
         last_processed_hotel_id: lastProcessedHotelId,
         db_before: beforeDb,
@@ -591,6 +600,24 @@ function isRichUsefulHotelRow(row) {
     (Array.isArray(row.amenities) && row.amenities.length > 0) ||
     Boolean(row.description)
   );
+}
+
+/**
+ * `--countries=AE,SA,OM` limits a rich batch to hotels in those ISO countries,
+ * so the markets the agency sells get room photos without re-importing (and
+ * storing) full content for every hotel in the world.
+ */
+function readCountryFilter() {
+  const raw = optionValue("countries");
+  if (!raw) return null;
+  const codes = raw
+    .split(",")
+    .map((code) => code.trim().toUpperCase())
+    .filter(Boolean);
+  if (codes.length === 0 || codes.some((code) => !/^[A-Z]{2}$/.test(code))) {
+    throw new Error("--countries must be a comma-separated list of 2-letter country codes, e.g. AE,SA");
+  }
+  return new Set(codes);
 }
 
 function readStartAfterHotelId() {

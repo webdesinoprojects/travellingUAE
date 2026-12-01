@@ -46,10 +46,37 @@ test("accepts a valid flight enquiry and normalises contact fields", () => {
 });
 
 test("rejects unknown services", () => {
-  const result = validateServiceEnquiry("hotel", flight(), { today: TODAY });
+  const result = validateServiceEnquiry("spaceship", flight(), { today: TODAY });
   assert.equal(result.ok, false);
   assert.ok(result.errors.service);
   assert.equal(isServiceEnquiryKey("__proto__"), false);
+});
+
+test("hotel enquiry prefills from the hotel page link and checks date order", () => {
+  const prefilled = prefillEnquiryValues("hotel", {
+    hotel: "Premier Inn Dubai Ibn Battuta Mall",
+    destination: "Dubai",
+    checkIn: "2026-12-10",
+    checkOut: "2026-12-12",
+    rooms: "1",
+    adults: "2",
+    children: "0",
+    room: "Standard Double room - Room Only - quoted SAR 466",
+  });
+  assert.equal(prefilled.hotelName, "Premier Inn Dubai Ibn Battuta Mall");
+  assert.equal(prefilled.checkOut, "2026-12-12");
+  assert.equal(prefilled.roomPreference, "Standard Double room - Room Only - quoted SAR 466");
+
+  const valid = validateServiceEnquiry("hotel", { ...prefilled, ...contact }, { today: TODAY });
+  assert.equal(valid.ok, true);
+
+  const reversed = validateServiceEnquiry(
+    "hotel",
+    { ...prefilled, ...contact, checkIn: "2026-12-12", checkOut: "2026-12-10" },
+    { today: TODAY },
+  );
+  assert.equal(reversed.ok, false);
+  assert.ok(reversed.errors.checkOut);
 });
 
 test("requires consent, valid email, phone and name", () => {

@@ -327,19 +327,25 @@ function HotelRow({ hotel, searchId }: { hotel: HotelSearchCardDTO; searchId: st
         </div>
 
         <div className="flex items-end justify-between gap-3 border-t border-border-soft pt-4 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-          <div className="sm:text-right">
-            <span className="block text-[11px] font-bold uppercase text-brand-navy/50 dark:text-white/50">
-              {hotel.nights > 0 ? `${hotel.nights} night${hotel.nights === 1 ? "" : "s"} from` : "From"}
-            </span>
-            <span className="text-xl font-black">
-              {hotel.currency} {hotel.priceAmount.toLocaleString("en")}
-            </span>
-            {perNight ? (
-              <span className="block text-xs font-semibold text-brand-navy/50 dark:text-white/50">
-                {hotel.currency} {perNight.toLocaleString("en")} / night
+          {hotel.priceAmount > 0 ? (
+            <div className="sm:text-right">
+              <span className="block text-[11px] font-bold uppercase text-brand-navy/50 dark:text-white/50">
+                {hotel.nights > 0 ? `${hotel.nights} night${hotel.nights === 1 ? "" : "s"} from` : "From"}
               </span>
-            ) : null}
-          </div>
+              <span className="text-xl font-black">
+                {hotel.currency} {hotel.priceAmount.toLocaleString("en")}
+              </span>
+              {perNight ? (
+                <span className="block text-xs font-semibold text-brand-navy/50 dark:text-white/50">
+                  {hotel.currency} {perNight.toLocaleString("en")} / night
+                </span>
+              ) : null}
+            </div>
+          ) : (
+            <span className="text-sm font-bold text-brand-navy/60 sm:text-right dark:text-white/60">
+              Live rates on the hotel page
+            </span>
+          )}
           <Link
             href={`/hotels/${encodeURIComponent(hotel.hotelId)}?search=${searchId}`}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-extrabold text-white transition hover:bg-brand-navy"

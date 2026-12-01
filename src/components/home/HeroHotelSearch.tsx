@@ -3,6 +3,7 @@
 import {
   CalendarDays,
   ChevronDown,
+  Loader2,
   Minus,
   Plus,
   Search,
@@ -160,10 +161,24 @@ export function HeroHotelSearch() {
           disabled={isSubmitting}
           className="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand-blue px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_16px_34px_rgb(18_63_118/0.32)] transition hover:-translate-y-0.5 hover:bg-brand-navy disabled:cursor-wait disabled:opacity-65 dark:bg-brand-sand dark:text-brand-navy dark:hover:bg-brand-sand/90"
         >
-          <Search aria-hidden="true" className="size-4" />
+          {isSubmitting ? (
+            <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+          ) : (
+            <Search aria-hidden="true" className="size-4" />
+          )}
           {isSubmitting ? "Searching..." : "Search now"}
         </button>
       </div>
+      {isSubmitting && destination ? (
+        <p
+          role="status"
+          className="rounded-lg bg-brand-navy/75 px-4 py-3 text-sm font-bold text-white"
+        >
+          {destination.type === "hotel"
+            ? `Opening ${destination.name} and checking live room availability...`
+            : `Checking live prices across ${destination.name}. This usually takes 10-15 seconds.`}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="rounded-lg bg-red-950/80 px-4 py-3 text-sm font-bold text-white">
           {error}
