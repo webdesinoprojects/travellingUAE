@@ -134,7 +134,7 @@ export default async function CheckoutSuccessPage({
                   <div className="flex items-start gap-3 px-6 py-4">
                     <CreditCard className="mt-0.5 size-4 shrink-0 text-brand-green" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs text-brand-navy/50 dark:text-white/50">Hotel add-on paid</dt>
+                      <dt className="text-xs text-brand-navy/50 dark:text-white/50">Amount paid</dt>
                       <dd className="mt-0.5 text-sm font-extrabold text-brand-green">
                         {formatCurrency(state.paidAmount, state.paidCurrency)}
                       </dd>
@@ -167,7 +167,7 @@ export default async function CheckoutSuccessPage({
                   <p className="text-sm text-brand-navy/70 dark:text-white/70">
                     Our travel team will contact you within{" "}
                     <strong className="text-brand-navy dark:text-white">24 hours</strong> to
-                    confirm your hotel reservation and finalise your trip.
+                    confirm your reservations and finalise your trip.
                   </p>
                 </li>
                 <li className="flex items-start gap-3">

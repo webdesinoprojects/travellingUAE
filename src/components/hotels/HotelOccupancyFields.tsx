@@ -33,7 +33,7 @@ export function HotelOccupancyFields({
   disabled = false,
   compact = false,
 }: HotelOccupancyFieldsProps) {
-  const countries = useMemo(() => getCountryOptions("en"), []);
+  const countries = useMemo(() => getCountryOptions(), []);
   const totalGuests = value.rooms.reduce(
     (total, room) => total + room.adults + room.children.length,
     0,

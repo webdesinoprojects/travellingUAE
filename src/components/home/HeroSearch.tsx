@@ -11,6 +11,7 @@ import { HeroEsimSearch } from "@/components/home/HeroEsimSearch";
 import { HeroPackagesSearch } from "@/components/home/HeroPackagesSearch";
 import { HeroTransfersSearch } from "@/components/home/HeroTransfersSearch";
 import { TravelIcon } from "@/components/ui/TravelIcon";
+import { isServiceEnquiryKey } from "@/lib/service-enquiry";
 import type { HeroTab, SearchServiceKey } from "@/types/travel";
 
 type DestinationOption = {
@@ -159,7 +160,6 @@ const packageLikeServices = new Set<SearchServiceKey>([
   "packages",
   "wellness",
   "hajj-umrah",
-  "customized-packages",
 ]);
 
 export function HeroSearch({
@@ -196,6 +196,19 @@ export function HeroSearch({
       router.push(
         destination ? `/trips/${destination}?${query}` : `/trips?${query}`,
       );
+      return;
+    }
+
+    if (isServiceEnquiryKey(selectedService)) {
+      const params = new URLSearchParams();
+      const destinationName = destinations.find((item) => item.slug === destination)?.name;
+
+      if (destinationName) params.set("destination", destinationName);
+      if (travelDate) params.set("date", travelDate);
+      if (travelers) params.set("travelers", travelers);
+
+      const query = params.toString();
+      router.push(`/enquire/${selectedService}${query ? `?${query}` : ""}`);
       return;
     }
 

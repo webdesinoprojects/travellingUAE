@@ -938,12 +938,14 @@ function TripDrawer({
               {trip.price}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <a
-                href="#contact"
+              {/* Booking starts in the trip builder: checkout needs the option
+                  selection session it creates. */}
+              <Link
+                href={`/trips/${destinationSlug}/${trip.slug}#trip-builder`}
                 className="flex h-11 items-center justify-center rounded-lg bg-brand-blue text-sm font-extrabold text-white dark:bg-brand-sand dark:text-brand-navy"
               >
                 Book enquiry
-              </a>
+              </Link>
               <Link
                 href={`/trips/${destinationSlug}/${trip.slug}`}
                 className="flex h-11 items-center justify-center rounded-lg border border-border-soft text-sm font-extrabold hover:border-brand-blue"

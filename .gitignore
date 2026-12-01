@@ -67,6 +67,9 @@ vercel.env
 # vercel
 .vercel
 
+# local Claude Code / editor tooling (machine-specific paths)
+.claude/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

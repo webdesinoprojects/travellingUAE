@@ -1,7 +1,9 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
+
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 type Theme = "light" | "dark";
 
@@ -11,50 +13,53 @@ type ViewTransitionDocument = Document & {
   };
 };
 
-function storedTheme(): Theme | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  const theme = window.localStorage.getItem("flytime-theme");
-  return theme === "dark" || theme === "light" ? theme : null;
+/**
+ * The `dark` class on <html> is the single source of truth. It's set before
+ * first paint by THEME_INIT_SCRIPT (app/layout.tsx), so this component only
+ * reads it. useSyncExternalStore renders the server snapshot ("light") during
+ * hydration and then switches to the real value, so there is no mismatch.
+ */
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
 }
 
-function systemTheme(): Theme {
-  if (typeof window === "undefined") {
-    return "light";
-  }
+function getTheme(): Theme {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+function getServerTheme(): Theme {
+  return "light";
 }
 
 function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
-  window.localStorage.setItem("flytime-theme", theme);
+
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Storage can be unavailable (private mode); the class still applies.
+  }
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
+  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
 
   function toggleTheme() {
     const nextTheme = theme === "dark" ? "light" : "dark";
     const transitionDocument = document as ViewTransitionDocument;
 
     if (!transitionDocument.startViewTransition) {
-      setTheme(nextTheme);
       applyTheme(nextTheme);
       return;
     }
 
     const transition = transitionDocument.startViewTransition(() => {
-      setTheme(nextTheme);
       applyTheme(nextTheme);
     });
 
@@ -92,23 +97,18 @@ export function ThemeToggle() {
     <button
       ref={buttonRef}
       type="button"
-      suppressHydrationWarning
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       onClick={toggleTheme}
       className="relative grid size-10 overflow-hidden rounded-lg border border-border-soft bg-surface text-brand-navy shadow-sm transition hover:border-brand-blue hover:bg-brand-sky/70 dark:bg-white/[0.08] dark:text-white dark:hover:border-brand-sand"
     >
+      {/* Icons switch with the `dark:` variant (pure CSS), so the markup is
+          identical on server and client whatever the theme. */}
       <Sun
-        className={[
-          "absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 transition duration-300",
-          theme === "dark" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100",
-        ].join(" ")}
+        className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rotate-0 scale-100 opacity-100 transition duration-300 dark:rotate-90 dark:scale-0 dark:opacity-0"
         aria-hidden="true"
       />
       <Moon
-        className={[
-          "absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 transition duration-300",
-          theme === "dark" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0",
-        ].join(" ")}
+        className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 -rotate-90 scale-0 opacity-0 transition duration-300 dark:rotate-0 dark:scale-100 dark:opacity-100"
         aria-hidden="true"
       />
     </button>

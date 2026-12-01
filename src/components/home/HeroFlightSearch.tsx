@@ -74,11 +74,14 @@ export function HeroFlightSearch({ destinations }: HeroFlightSearchProps) {
   const cabinLabel =
     CABIN_OPTIONS.find((option) => option.value === cabin)?.label ?? "Economy";
 
+  function placeName(slug: string) {
+    return destinations.find((item) => item.slug === slug)?.name ?? slug;
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const params = new URLSearchParams({
-      service: "flight",
       mode,
       adults: String(travelers.adults),
       children: String(travelers.children),
@@ -88,20 +91,20 @@ export function HeroFlightSearch({ destinations }: HeroFlightSearchProps) {
 
     if (mode === "multi-city") {
       legs.forEach((leg, index) => {
-        if (leg.origin) params.set(`leg${index + 1}From`, leg.origin);
-        if (leg.destination) params.set(`leg${index + 1}To`, leg.destination);
+        if (leg.origin) params.set(`leg${index + 1}From`, placeName(leg.origin));
+        if (leg.destination) params.set(`leg${index + 1}To`, placeName(leg.destination));
         if (leg.departure) params.set(`leg${index + 1}Date`, leg.departure);
       });
     } else {
-      if (origin) params.set("from", origin);
-      if (destination) params.set("to", destination);
+      if (origin) params.set("from", placeName(origin));
+      if (destination) params.set("to", placeName(destination));
       if (departDate) params.set("depart", departDate);
       if (mode === "round-trip" && returnDate) {
         params.set("return", returnDate);
       }
     }
 
-    router.push(`/?${params.toString()}#contact`);
+    router.push(`/enquire/flight?${params.toString()}`);
   }
 
   function addLeg() {

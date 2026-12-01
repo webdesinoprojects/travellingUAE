@@ -16,6 +16,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
+import {
+  BookPackageButton,
+  type PackageBookingMode,
+} from "@/components/trips/BookPackageButton";
 import { useMemo, useRef, useState } from "react";
 import {
   createDefaultHotelOccupancy,
@@ -53,6 +57,8 @@ type TripItineraryPlannerProps = {
   tripSlug: string;
   itinerary: TripItineraryDTO;
   basePrice: string;
+  bookingMode: PackageBookingMode;
+  enquiryHref: string;
 };
 
 type PrebookPhase =
@@ -89,6 +95,8 @@ export function TripItineraryPlanner({
   tripSlug,
   itinerary,
   basePrice,
+  bookingMode,
+  enquiryHref,
 }: TripItineraryPlannerProps) {
   const [segments, setSegments] = useState(itinerary.segments);
   const [totalDelta, setTotalDelta] = useState<MoneyDelta>(() =>
@@ -497,7 +505,18 @@ export function TripItineraryPlanner({
               Continue to checkout
               <ArrowRight aria-hidden="true" className="size-4" />
             </a>
-          ) : null}
+          ) : (
+            // No changes made: book the package with its default options.
+            <BookPackageButton
+              className="mt-4"
+              mode={bookingMode}
+              destinationSlug={destinationSlug}
+              tripSlug={tripSlug}
+              enquiryHref={enquiryHref}
+              travelersCount={travelersCount}
+              label={bookingMode === "checkout" ? "Book as shown" : "Enquire about this package"}
+            />
+          )}
         </aside>
       </div>
 

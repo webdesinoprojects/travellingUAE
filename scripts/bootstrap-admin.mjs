@@ -1,11 +1,14 @@
 import nextEnv from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 
+import { assertTestDatabase } from "./lib/test-database-guard.mjs";
+
 const { loadEnvConfig } = nextEnv;
 
 loadEnvConfig(process.cwd());
 
 const url = requireEnv("NEXT_PUBLIC_SUPABASE_URL");
+assertTestDatabase(url, "admin:bootstrap");
 const serviceRoleKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 const email = requireEnv("ADMIN_DEV_EMAIL").toLowerCase();
 const password = requireEnv("ADMIN_DEV_PASSWORD");

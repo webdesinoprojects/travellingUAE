@@ -46,21 +46,24 @@ export function HeroTransfersSearch({ destinations }: HeroTransfersSearchProps) 
 
   const totalTravelers = travelers.adults + travelers.children + travelers.infants;
 
+  function placeName(slug: string) {
+    return destinations.find((item) => item.slug === slug)?.name ?? slug;
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const params = new URLSearchParams({
-      service: "transfers",
       adults: String(travelers.adults),
       children: String(travelers.children),
       infants: String(travelers.infants),
     });
 
-    if (airport) params.set("from", airport);
-    if (destination) params.set("to", destination);
+    if (airport) params.set("from", placeName(airport));
+    if (destination) params.set("to", placeName(destination));
     if (pickupDate) params.set("pickupDate", pickupDate);
     if (pickupTime) params.set("pickupTime", pickupTime);
 
-    router.push(`/?${params.toString()}#contact`);
+    router.push(`/enquire/transfers?${params.toString()}`);
   }
 
   function swap() {

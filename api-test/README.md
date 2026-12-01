@@ -102,6 +102,33 @@ Current smoke coverage:
 - optional safe audit-log metadata read asserting an executed admin mutation is visible
 - RateHawk/ETG hotel provider foundation (HP-1): anonymous rejection of the protected provider route in this suite, plus a dedicated focused runner `api-test/run-ratehawk-smoke.ps1` (env presence without printing values, authenticated overview readiness, secret-leak scan, live multicomplete suggest, live region availability search, and validation rejection) writing `api-test/reports/ratehawk-hotel-foundation-latest.{md,json}`; verified `7/7` against the live test key
 
+## Form Storage Smoke
+
+> **Test databases only.** This test writes enquiries, bookings and newsletter
+> rows. Never run it against the client's live Supabase project: it exits on
+> its own if `.env` points there (see `scripts/lib/test-database-guard.mjs`).
+
+Checks that every public form stores its data correctly and safely. Needs a
+running dev server and the Supabase keys in `.env`:
+
+```powershell
+npm run test:forms
+npm run test:forms -- --cleanup
+npm run test:forms -- --base-url http://localhost:3001 --destination armenia --trip yerevan-flexible-city-break
+```
+
+It covers:
+
+- **Submit:** all 7 service enquiries, visa apply and call request, Hajj & Umrah, newsletter, and a package booking request made after "Book this package".
+- **Reject:** missing consent, HTML/script input, past dates, unknown services, posts from another origin, bodies over 16 KB, malformed JSON, the honeypot and too-fast submissions, and invalid visa/Hajj/booking/newsletter payloads. It also checks that none of these left a row.
+- **Database:** each row exists with the source and metadata the admin inbox filters on (`/admin/service-enquiries`, `/admin/visa-enquiries`, `/admin/hajj-umrah-enquiries`, `/admin/bookings`), and that a booking can't set its own status, admin notes or payment fields.
+- **RLS:** the public anon key can't read, insert or update customer tables.
+- **Exposure:** public APIs contain no submitted customer data.
+
+Rows are tagged with a unique `qa.<run>@example.com` email. `--cleanup` deletes them at the end; without it they stay so you can inspect them in the admin panel. Each run sends 7 admin notification emails when `ADMIN_NOTIFICATION_EMAIL` and `RESEND_API_KEY` are set. It refuses non-localhost URLs unless `--allow-remote` is passed, because it writes data and varies `x-forwarded-for` to stay under the per-IP rate limits. Writes `api-test/reports/forms-latest.{md,json}` and exits non-zero when any check fails.
+
+The default trip is the `seed.sql` fixture; pass `--destination` and `--trip` if your database has different content.
+
 ## RateHawk Provider Foundation Smoke
 
 Run the focused provider foundation coverage (calls Fly Time routes only, never

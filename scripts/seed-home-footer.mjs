@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
+import { assertTestDatabase } from "./lib/test-database-guard.mjs";
+
 const env = readEnvFile(".env");
 const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -8,6 +10,8 @@ const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseUrl || !serviceRoleKey) {
   throw new Error("Supabase URL and service role key are required.");
 }
+
+assertTestDatabase(supabaseUrl, "seed:home", env);
 
 const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },

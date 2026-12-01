@@ -1,4 +1,4 @@
-﻿create or replace function public.consume_api_rate_limit(
+create or replace function public.consume_api_rate_limit(
   p_bucket_key text,
   p_route_key text,
   p_limit integer,
