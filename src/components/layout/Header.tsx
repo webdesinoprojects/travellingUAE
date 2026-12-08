@@ -1,11 +1,17 @@
 "use client";
 
-import { Globe2, Menu } from "lucide-react";
+import { Globe2, Mail, Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import {
+  CONCIERGE_EMAIL,
+  CONCIERGE_PHONE_DISPLAY,
+  conciergeWhatsAppHref,
+} from "@/lib/concierge-contact";
+import { cn } from "@/lib/utils";
 import type { PublicHeaderCopy, PublicLocale } from "@/types/locale";
 import type { NavItem } from "@/types/travel";
 
@@ -16,11 +22,28 @@ type HeaderProps = {
   navItems: NavItem[];
 };
 
+const LINK_TEXT =
+  "text-[0.68rem] font-normal uppercase leading-none tracking-[0.16em] text-[#f3ede2]/80 transition hover:text-[#c9a96e]";
+
 export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) {
   const pathname = usePathname();
   const navRef = useRef<HTMLDivElement>(null);
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const [openMobileMenu, setOpenMobileMenu] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const isHome = pathname === "/";
+  const solid = scrolled || !isHome || drawerOpen;
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 40);
+    }
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -38,6 +61,7 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
       if (event.key === "Escape") {
         setOpenDesktopMenu(null);
         setOpenMobileMenu(null);
+        setDrawerOpen(false);
       }
     }
 
@@ -50,18 +74,41 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
     };
   }, []);
 
+  // Lock page scroll behind the open mobile drawer.
+  useEffect(() => {
+    if (!drawerOpen) {
+      return;
+    }
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [drawerOpen]);
+
+  function closeDrawer() {
+    setDrawerOpen(false);
+    setOpenMobileMenu(null);
+  }
+
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 px-4 pt-3 text-foreground sm:px-6 lg:px-10"
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300",
+        solid
+          ? "border-b border-white/8 bg-[#0c0b09]/94 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent",
+      )}
     >
       <div
         ref={navRef}
-        className="mx-auto flex h-[68px] w-full max-w-[1500px] items-center justify-between gap-4 rounded-lg border border-border-soft/80 bg-white/86 px-3 shadow-[0_18px_50px_rgb(7_23_57/0.12)] backdrop-blur-xl dark:bg-black/88"
+        className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10"
       >
-        <BrandLogo tone="dark" size="sm" />
+        <BrandLogo tone="light" size="xs" />
 
         <nav
-          className="hidden min-w-0 items-center gap-1 rounded-lg border border-border-soft bg-surface-muted/70 px-2 py-2 text-sm font-semibold lg:flex dark:bg-white/[0.06]"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-6 xl:flex 2xl:gap-8"
           aria-label="Primary navigation"
         >
           {navItems.map((item) => {
@@ -71,6 +118,7 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
               <NavEntry
                 key={menuId}
                 item={item}
+                isActive={isActivePath(pathname, item)}
                 isOpen={openDesktopMenu === menuId}
                 menuId={menuId}
                 onClose={() => setOpenDesktopMenu(null)}
@@ -84,69 +132,110 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/enquire"
-            className="hidden min-h-10 items-center rounded-lg bg-brand-blue px-5 text-sm font-bold text-white shadow-[0_10px_24px_rgb(18_63_118/0.22)] transition hover:bg-brand-navy sm:inline-flex dark:bg-brand-sand dark:text-brand-navy dark:hover:bg-brand-sand/90"
-          >
-            {copy.enquire}
-          </Link>
+        <div className="flex shrink-0 items-center gap-2">
           <LanguageSelector
             currentLocale={currentLocale}
             locales={locales}
             pathname={pathname}
           />
-          <div className="w-10 shrink-0">
-            <ThemeToggle />
+          <div className="shrink-0">
+            <ThemeToggle tone="onDark" />
           </div>
-          <details className="group relative lg:hidden">
-            <summary
-              className="grid size-10 list-none place-items-center rounded-lg border border-border-soft bg-white text-brand-navy dark:bg-white/[0.08] dark:text-white"
-            >
+          <Link
+            href="/enquire"
+            className="ms-1 hidden h-9 items-center border border-[#c9a96e] px-4 text-[0.66rem] font-normal uppercase tracking-[0.18em] text-[#c9a96e] transition hover:bg-[#c9a96e] hover:text-[#0c0b09] sm:inline-flex"
+          >
+            {copy.enquire}
+          </Link>
+          <button
+            type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="mobile-drawer"
+            onClick={() => setDrawerOpen((open) => !open)}
+            className="grid size-9 place-items-center border border-white/15 text-[#f3ede2] xl:hidden"
+          >
+            {drawerOpen ? (
+              <X aria-hidden="true" className="size-5" />
+            ) : (
               <Menu aria-hidden="true" className="size-5" />
-              <span className="sr-only">Open menu</span>
-            </summary>
-            <div className="absolute right-0 top-12 w-72 rounded-lg border border-border-soft bg-white p-3 shadow-xl dark:bg-black">
-              <nav className="grid gap-1" aria-label="Mobile navigation">
-                {navItems.map((item) => {
-                  const menuId = getMenuId(item);
-
-                  return (
-                    <MobileNavEntry
-                      key={menuId}
-                      item={item}
-                      isOpen={openMobileMenu === menuId}
-                      onClose={() => setOpenMobileMenu(null)}
-                      onToggle={() =>
-                        setOpenMobileMenu((current) =>
-                          current === menuId ? null : menuId,
-                        )
-                      }
-                    />
-                  );
-                })}
-              </nav>
-            </div>
-          </details>
+            )}
+            <span className="sr-only">
+              {drawerOpen ? "Close menu" : "Open menu"}
+            </span>
+          </button>
         </div>
       </div>
+
+      {drawerOpen ? (
+        <div
+          id="mobile-drawer"
+          className="h-[calc(100dvh-68px)] overflow-y-auto border-t border-white/8 bg-[#0c0b09] px-4 pb-10 pt-4 sm:px-6 xl:hidden"
+        >
+          <nav className="grid" aria-label="Mobile navigation">
+            {navItems.map((item) => {
+              const menuId = getMenuId(item);
+
+              return (
+                <MobileNavEntry
+                  key={menuId}
+                  item={item}
+                  isOpen={openMobileMenu === menuId}
+                  onNavigate={closeDrawer}
+                  onToggle={() =>
+                    setOpenMobileMenu((current) =>
+                      current === menuId ? null : menuId,
+                    )
+                  }
+                />
+              );
+            })}
+          </nav>
+
+          <Link
+            href="/enquire"
+            onClick={closeDrawer}
+            className="lux-btn lux-btn-gold mt-8 w-full"
+          >
+            {copy.enquire}
+          </Link>
+
+          <div className="mt-8 grid gap-3 border-t border-white/10 pt-6 text-sm text-[#f3ede2]/75">
+            <p className="lux-eyebrow !text-[#c9a96e]">Direct concierge desk</p>
+            <a href={conciergeWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-[#c9a96e]">
+              <Phone aria-hidden="true" className="size-4" />
+              WhatsApp {CONCIERGE_PHONE_DISPLAY}
+            </a>
+            <a href={`mailto:${CONCIERGE_EMAIL}`} className="flex items-center gap-3 hover:text-[#c9a96e]">
+              <Mail aria-hidden="true" className="size-4" />
+              {CONCIERGE_EMAIL}
+            </a>
+            <div className="mt-2 md:hidden">
+              <MobileLanguageLinks locales={locales} pathname={pathname} currentLocale={currentLocale} />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }
 
 function NavEntry({
+  isActive,
   isOpen,
   item,
   menuId,
   onClose,
   onToggle,
 }: {
+  isActive: boolean;
   isOpen: boolean;
   item: NavItem;
   menuId: string;
   onClose: () => void;
   onToggle: () => void;
 }) {
+  const activeClass = isActive ? "!text-[#c9a96e]" : "";
+
   if (item.children?.length) {
     return (
       <div className="relative">
@@ -155,7 +244,7 @@ function NavEntry({
           aria-expanded={isOpen}
           aria-controls={`${menuId}-menu`}
           onClick={onToggle}
-          className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-brand-navy transition hover:bg-white hover:text-brand-blue dark:text-white dark:hover:bg-white/[0.08]"
+          className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap", LINK_TEXT, activeClass)}
         >
           {item.label}
           <DownCaret />
@@ -163,14 +252,14 @@ function NavEntry({
         {isOpen ? (
           <div
             id={`${menuId}-menu`}
-            className="absolute right-0 top-11 z-20 grid min-w-56 gap-1 rounded-lg border border-border-soft bg-white p-2 shadow-xl dark:bg-black"
+            className="absolute start-1/2 top-11 z-20 grid min-w-60 -translate-x-1/2 border border-white/10 bg-[#0c0b09] py-2 shadow-[0_24px_60px_rgb(0_0_0/0.45)] rtl:translate-x-1/2"
           >
             {item.children.map((child) => (
               <Link
                 key={`${child.href}:${child.label}`}
                 href={child.href}
                 onClick={onClose}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-navy transition hover:bg-surface-strong hover:text-brand-blue dark:text-white dark:hover:bg-white/[0.08]"
+                className="px-5 py-2.5 text-[0.8rem] tracking-[0.02em] text-[#f3ede2]/80 transition hover:bg-white/[0.04] hover:text-[#c9a96e]"
               >
                 {child.label}
               </Link>
@@ -184,7 +273,7 @@ function NavEntry({
   return (
     <Link
       href={item.href}
-      className="group inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-brand-navy transition hover:bg-white hover:text-brand-blue dark:text-white dark:hover:bg-white/[0.08]"
+      className={cn("inline-flex h-9 items-center whitespace-nowrap", LINK_TEXT, activeClass)}
     >
       {item.label}
     </Link>
@@ -194,34 +283,32 @@ function NavEntry({
 function MobileNavEntry({
   isOpen,
   item,
-  onClose,
+  onNavigate,
   onToggle,
 }: {
   isOpen: boolean;
   item: NavItem;
-  onClose: () => void;
+  onNavigate: () => void;
   onToggle: () => void;
 }) {
+  const rowClass =
+    "flex w-full items-center justify-between border-b border-white/8 py-3.5 text-start text-[0.78rem] uppercase tracking-[0.16em] text-[#f3ede2]/90 transition hover:text-[#c9a96e]";
+
   if (item.children?.length) {
     return (
       <div>
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          onClick={onToggle}
-          className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-brand-navy transition hover:bg-surface-strong hover:text-brand-blue dark:text-white dark:hover:bg-white/[0.08]"
-        >
+        <button type="button" aria-expanded={isOpen} onClick={onToggle} className={rowClass}>
           {item.label}
           <DownCaret />
         </button>
         {isOpen ? (
-          <div className="mt-1 grid gap-1 border-l border-border-soft pl-2">
+          <div className="grid gap-1 py-2 ps-4">
             {item.children.map((child) => (
               <Link
                 key={`${child.href}:${child.label}`}
                 href={child.href}
-                onClick={onClose}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-navy/80 transition hover:bg-surface-strong hover:text-brand-blue dark:text-white/80 dark:hover:bg-white/[0.08]"
+                onClick={onNavigate}
+                className="py-2 text-sm text-[#f3ede2]/75 transition hover:text-[#c9a96e]"
               >
                 {child.label}
               </Link>
@@ -233,10 +320,7 @@ function MobileNavEntry({
   }
 
   return (
-    <Link
-      href={item.href}
-      className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-navy transition hover:bg-surface-strong hover:text-brand-blue dark:text-white dark:hover:bg-white/[0.08]"
-    >
+    <Link href={item.href} onClick={onNavigate} className={rowClass}>
       {item.label}
     </Link>
   );
@@ -246,7 +330,7 @@ function DownCaret() {
   return (
     <span
       aria-hidden="true"
-      className="mt-0.5 size-1.5 rotate-45 border-b-2 border-r-2 border-current"
+      className="mb-0.5 size-[5px] rotate-45 border-b border-r border-current opacity-70"
     />
   );
 }
@@ -260,29 +344,72 @@ function LanguageSelector({
   locales: PublicLocale[];
   pathname: string;
 }) {
+  if (locales.length < 2) {
+    return null;
+  }
+
   return (
     <details className="group relative hidden md:block">
-      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-border-soft bg-white/70 px-3 text-sm font-semibold text-brand-navy dark:bg-white/[0.06] dark:text-white">
-        <Globe2 aria-hidden="true" className="size-4" />
+      <summary className="inline-flex h-9 cursor-pointer list-none items-center gap-1.5 border border-white/15 px-2.5 text-[0.66rem] uppercase tracking-[0.16em] text-[#f3ede2]/85 transition hover:border-[#c9a96e]">
+        <Globe2 aria-hidden="true" className="size-3.5" />
         <span>{currentLocale.code.toUpperCase()}</span>
         <DownCaret />
       </summary>
-      <div className="absolute right-0 top-12 z-20 grid min-w-36 gap-1 rounded-lg border border-border-soft bg-white p-2 shadow-xl dark:bg-black">
+      <div className="absolute end-0 top-11 z-20 grid min-w-40 border border-white/10 bg-[#0c0b09] py-2 shadow-xl">
         {locales.map((locale) => (
           <Link
             key={locale.code}
             href={buildLocaleHref(pathname, locale.code)}
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-navy transition hover:bg-surface-strong hover:text-brand-blue dark:text-white dark:hover:bg-white/[0.08]"
+            className="px-4 py-2 text-sm text-[#f3ede2]/85 transition hover:text-[#c9a96e]"
           >
             {locale.code.toUpperCase()}
-            <span className="ml-2 text-xs font-medium text-foreground-muted">
-              {locale.name}
-            </span>
+            <span className="ms-2 text-xs text-[#f3ede2]/50">{locale.name}</span>
           </Link>
         ))}
       </div>
     </details>
   );
+}
+
+function MobileLanguageLinks({
+  currentLocale,
+  locales,
+  pathname,
+}: {
+  currentLocale: PublicLocale;
+  locales: PublicLocale[];
+  pathname: string;
+}) {
+  if (locales.length < 2) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {locales.map((locale) => (
+        <Link
+          key={locale.code}
+          href={buildLocaleHref(pathname, locale.code)}
+          className={cn(
+            "border px-3 py-1.5 text-xs uppercase tracking-[0.18em]",
+            locale.code === currentLocale.code
+              ? "border-[#c9a96e] text-[#c9a96e]"
+              : "border-white/15 text-[#f3ede2]/75",
+          )}
+        >
+          {locale.name}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function isActivePath(pathname: string, item: NavItem) {
+  const hrefs = [item.href, ...(item.children ?? []).map((child) => child.href)]
+    .map((href) => href.split(/[?#]/)[0])
+    .filter((href) => href && href !== "/");
+
+  return hrefs.some((href) => pathname === href || pathname.startsWith(`${href}/`));
 }
 
 function buildLocaleHref(pathname: string, locale: string) {

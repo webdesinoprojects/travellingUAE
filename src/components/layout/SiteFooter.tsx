@@ -1,7 +1,15 @@
-import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SocialBrandIcon } from "@/components/ui/SocialBrandIcon";
+import {
+  CONCIERGE_EMAIL,
+  CONCIERGE_LOCATION,
+  CONCIERGE_PHONE_DISPLAY,
+  CONCIERGE_PHONE_TEL,
+  conciergeWhatsAppHref,
+} from "@/lib/concierge-contact";
+import { resolveLegacyServiceHref } from "@/lib/service-routes";
 import { getPublicFooterColumns, getPublicFooterSettings } from "@/server/public/cms";
 import type { FooterColumn as FooterColumnData } from "@/types/travel";
 
@@ -17,50 +25,45 @@ export async function SiteFooter() {
   const visibleSocialLinks = socialLinks.filter((l) => l.href.startsWith("https://"));
 
   return (
-    <footer
-      id="contact"
-      className="relative overflow-hidden bg-brand-navy text-white"
-    >
-      <div className="mx-auto w-full max-w-[1240px] px-4 py-14 sm:px-6 lg:px-0 lg:py-20">
-        <div className="grid gap-5 rounded-lg border border-white/12 bg-white/[0.06] p-5 backdrop-blur sm:p-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+    <footer id="contact" className="lux-dark relative overflow-hidden">
+      {/* Closing call to action */}
+      <div className="border-b border-white/8">
+        <div className="mx-auto grid w-full max-w-[1320px] gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:px-10 lg:py-20">
           <div>
-            <p className="text-sm font-extrabold uppercase text-brand-sand">
-              {newsletter.description}
+            <p className="lux-eyebrow flex items-center gap-3">
+              <span className="lux-rule" />
+              Your time. Your journey. Our priority.
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold leading-tight text-white">
-              {newsletter.title}
+            <h2 className="lux-display mt-5 text-4xl text-[#f3ede2] sm:text-5xl">
+              Your next journey starts with one message.
             </h2>
           </div>
-          <form className="flex flex-col gap-3 sm:flex-row" action="#">
-            <label className="sr-only" htmlFor="newsletter-email">
-              Email address
-            </label>
-            <input
-              suppressHydrationWarning
-              id="newsletter-email"
-              type="email"
-              placeholder={newsletter.placeholder}
-              className="min-h-12 flex-1 rounded-lg border border-white/20 bg-white px-4 text-brand-navy outline-none transition placeholder:text-brand-blue/50 focus:border-brand-sand focus:ring-3 focus:ring-brand-sand/30"
-            />
-            <button
-              suppressHydrationWarning
-              type="submit"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-sand px-5 text-sm font-extrabold text-brand-navy transition hover:bg-white"
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <Link href="/enquire" className="lux-btn lux-btn-gold">
+              Enquire now
+              <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+            </Link>
+            <a
+              href={conciergeWhatsAppHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lux-btn lux-btn-ghost"
             >
-              {newsletter.buttonLabel}
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </button>
-          </form>
+              <MessageCircle aria-hidden="true" className="size-4" />
+              WhatsApp
+            </a>
+          </div>
         </div>
+      </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.25fr_0.7fr_1fr_0.85fr]">
+      <div className="mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-10 lg:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr_0.9fr_1fr]">
           <div>
             <BrandLogo tone="light" />
-            {contact.tagline ? (
-              <p className="mt-6 max-w-xs text-sm font-medium leading-7 text-brand-sky">
-                {contact.tagline}
-              </p>
-            ) : null}
+            <p className="mt-6 max-w-sm text-sm leading-7 text-[#f3ede2]/65">
+              {contact.tagline ||
+                "A Dubai travel and lifestyle concierge: flights, stays, holidays, visas, private transport and bespoke arrangements under one trusted contact."}
+            </p>
             {visibleSocialLinks.length > 0 ? (
               <div className="mt-7 flex gap-3">
                 {visibleSocialLinks.map((item) => (
@@ -70,7 +73,7 @@ export async function SiteFooter() {
                     aria-label={item.label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="grid size-9 place-items-center rounded-lg border border-white/15 text-brand-sky transition hover:bg-white/10 hover:text-white"
+                    className="grid size-9 place-items-center border border-white/15 text-[#f3ede2]/75 transition hover:border-[#c9a96e] hover:text-[#c9a96e]"
                   >
                     <SocialBrandIcon tone={item.platform} />
                   </a>
@@ -84,28 +87,20 @@ export async function SiteFooter() {
           <FooterColumnBlock column={travelColumn} />
 
           <div>
-            <h3 className="text-sm font-extrabold uppercase text-brand-sand">
-              Contact Us
-            </h3>
-            <div className="mt-5 grid gap-4 text-sm font-medium leading-6 text-brand-sky">
-              {contact.address ? (
-                <p className="flex gap-3">
-                  <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                  {contact.address}
-                </p>
-              ) : null}
-              {contact.phone ? (
-                <p className="flex gap-3">
-                  <Phone aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                  {contact.phone}
-                </p>
-              ) : null}
-              {contact.email ? (
-                <p className="flex gap-3">
-                  <Mail aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                  {contact.email}
-                </p>
-              ) : null}
+            <h3 className="lux-eyebrow">Concierge desk</h3>
+            <div className="mt-5 grid gap-4 text-sm leading-6 text-[#f3ede2]/75">
+              <p className="flex gap-3">
+                <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#c9a96e]" />
+                {CONCIERGE_LOCATION}
+              </p>
+              <a href={`tel:${CONCIERGE_PHONE_TEL}`} className="flex gap-3 transition hover:text-[#c9a96e]">
+                <Phone aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#c9a96e]" />
+                <span dir="ltr">{CONCIERGE_PHONE_DISPLAY}</span>
+              </a>
+              <a href={`mailto:${CONCIERGE_EMAIL}`} className="flex gap-3 transition hover:text-[#c9a96e]">
+                <Mail aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#c9a96e]" />
+                {CONCIERGE_EMAIL}
+              </a>
             </div>
 
             <div className="mt-9">
@@ -114,9 +109,30 @@ export async function SiteFooter() {
           </div>
         </div>
 
-        <p className="mt-14 border-t border-white/12 pt-6 text-sm font-semibold text-brand-sky">
-          &copy; 2026 Fly Time. All rights reserved.
-        </p>
+        <div className="mt-14 grid gap-5 border-t border-white/8 pt-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <form className="flex max-w-xl flex-col gap-3 sm:flex-row" action="#">
+            <label className="sr-only" htmlFor="newsletter-email">
+              Email address
+            </label>
+            <input
+              suppressHydrationWarning
+              id="newsletter-email"
+              type="email"
+              placeholder={newsletter.placeholder}
+              className="min-h-11 flex-1 border border-white/15 bg-transparent px-4 text-sm text-[#f3ede2] outline-none transition placeholder:text-[#f3ede2]/40 focus:border-[#c9a96e]"
+            />
+            <button
+              suppressHydrationWarning
+              type="submit"
+              className="lux-btn lux-btn-ghost min-h-11"
+            >
+              {newsletter.buttonLabel}
+            </button>
+          </form>
+          <p className="text-xs uppercase tracking-[0.2em] text-[#f3ede2]/45">
+            &copy; {new Date().getFullYear()} Fly Time. All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );
@@ -125,13 +141,11 @@ export async function SiteFooter() {
 function FooterColumnBlock({ column }: { column: FooterColumnData }) {
   return (
     <div>
-      <h3 className="text-sm font-extrabold uppercase text-brand-sand">
-        {column.title}
-      </h3>
-      <ul className="mt-5 grid gap-3 text-sm font-medium text-brand-sky">
+      <h3 className="lux-eyebrow">{column.title}</h3>
+      <ul className="mt-5 grid gap-3 text-sm text-[#f3ede2]/70">
         {column.links.map((link) => (
           <li key={`${column.title}-${link.href}-${link.label}`}>
-            <Link href={link.href} className="transition hover:text-white">
+            <Link href={resolveLegacyServiceHref(link.href)} className="transition hover:text-[#c9a96e]">
               {link.label}
             </Link>
           </li>

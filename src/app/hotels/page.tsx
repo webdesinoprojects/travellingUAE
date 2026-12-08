@@ -1,8 +1,8 @@
-import { CalendarDays, Hotel, MapPin, Users } from "lucide-react";
-import Link from "next/link";
+import { CalendarDays, MapPin, Users } from "lucide-react";
 import { cookies } from "next/headers";
 
 import { HotelResults } from "@/components/hotels/HotelResults";
+import { HotelSearchLanding } from "@/components/hotels/HotelSearchLanding";
 import {
   getHotelSearchResults,
   HOTEL_SEARCH_COOKIE,
@@ -16,6 +16,11 @@ export default async function HotelResultsPage({
   searchParams: Promise<{ search?: string }>;
 }) {
   const { search = "" } = await searchParams;
+
+  if (!search) {
+    return <HotelSearchLanding />;
+  }
+
   const cookieStore = await cookies();
   const result = await getHotelSearchResults(
     search,
@@ -23,7 +28,7 @@ export default async function HotelResultsPage({
   );
 
   if (!result) {
-    return <ExpiredHotelSearch />;
+    return <HotelSearchLanding expired />;
   }
 
   const guestCount = result.rooms.reduce(
@@ -70,26 +75,6 @@ export default async function HotelResultsPage({
           </div>
         )}
       </section>
-    </main>
-  );
-}
-
-function ExpiredHotelSearch() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 pt-24">
-      <div className="max-w-xl rounded-lg border border-border-soft bg-surface p-8 text-center">
-        <Hotel className="mx-auto size-10 text-brand-blue" aria-hidden="true" />
-        <h1 className="mt-4 text-3xl font-black">Search hotels again</h1>
-        <p className="mt-3 text-brand-navy/60 dark:text-white/60">
-          Hotel prices are time-sensitive, so this search is no longer active.
-        </p>
-        <Link
-          href="/?service=hotel#travel-search"
-          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-brand-blue px-5 font-extrabold text-white"
-        >
-          New hotel search
-        </Link>
-      </div>
     </main>
   );
 }

@@ -29,8 +29,10 @@ export function AppChrome({
     return children;
   }
 
+  // `data-public-site` scopes the public type styles in globals.css so the
+  // admin keeps its own look; `contents` keeps it out of layout.
   return (
-    <>
+    <div data-public-site className="contents">
       <Header
         currentLocale={currentLocale}
         copy={headerCopy}
@@ -39,6 +41,6 @@ export function AppChrome({
       />
       {children}
       <WhatsAppButton />
-    </>
+    </div>
   );
 }

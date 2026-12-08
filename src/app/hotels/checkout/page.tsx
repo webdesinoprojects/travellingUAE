@@ -33,7 +33,7 @@ export default async function StandaloneHotelCheckoutPage({
       <main className="grid min-h-screen place-items-center bg-surface px-4 pt-24">
         <div className="w-full max-w-md rounded-lg border border-border-soft bg-surface p-8 text-center">
           <h1 className="text-3xl font-black">Checkout expired</h1>
-          <Link href="/?service=hotel#travel-search" className="mt-5 inline-flex font-extrabold text-brand-blue">
+          <Link href="/hotels" className="mt-5 inline-flex font-extrabold text-brand-blue">
             Start a new hotel search
           </Link>
           <CheckoutLookupDebug debug={debug} />
