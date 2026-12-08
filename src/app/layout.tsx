@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Manrope, Sora } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import { cookies } from "next/headers";
 import { AppChrome } from "@/components/layout/AppChrome";
+import { resolveLegacyServiceHref } from "@/lib/service-routes";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { getPublicHeaderNavigation } from "@/server/public/cms";
 import {
@@ -15,22 +16,23 @@ import type { PublicTranslationBundle } from "@/types/locale";
 import type { NavItem } from "@/types/travel";
 import "./globals.css";
 
-const manrope = Manrope({
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  variable: "--font-jost",
   display: "swap",
 });
 
-const sora = Sora({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-sora",
+  weight: ["400", "500", "600"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Fly Time | Flights, Holidays and Visa Support",
+  title: "Fly Time | Luxury Travel & Lifestyle Concierge, Dubai",
   description:
-    "Fly Time helps travelers book flights, holiday packages, visas, hotels and support services through a clean modern travel experience.",
+    "Fly Time is a Dubai travel and lifestyle concierge: flights and private jets, luxury hotels, holiday packages, eSIMs, visas, Hajj & Umrah, chauffeurs, dining and VIP arrangements.",
 };
 
 const navTranslationKeys: Record<string, string> = {
@@ -79,8 +81,10 @@ export default async function RootLayout({
     "common",
   );
   const localizedNavItems = localizeNavigation(
-    navItems.filter(
-      (item) => item.label !== "Wellness" && item.label !== "Journal",
+    withConciergeMenu(
+      navItems.filter(
+        (item) => item.label !== "Wellness" && item.label !== "Journal",
+      ),
     ),
     commonTranslations,
   );
@@ -98,7 +102,7 @@ export default async function RootLayout({
       lang={currentLocale.code}
       dir={currentLocale.direction}
       suppressHydrationWarning
-      className={`${manrope.variable} ${sora.variable} h-full scroll-smooth antialiased`}
+      className={`${jost.variable} ${cormorant.variable} h-full scroll-smooth antialiased`}
     >
       <head>
         {/* Apply the saved/system theme before first paint: avoids a light
@@ -125,6 +129,7 @@ function localizeNavigation(
 ): NavItem[] {
   return items.map((item) => ({
     ...item,
+    href: resolveLegacyServiceHref(item.href),
     label: localizeNavLabel(item.label, translations),
     children: item.children
       ? localizeNavigation(item.children, translations)
@@ -143,4 +148,28 @@ function localizeNavLabel(
   }
 
   return readPublicMessage(translations, "common", key, label);
+}
+
+/**
+ * The concierge services (enquiry only) are not CMS navigation rows yet, so
+ * the menu is added here unless an editor already created one.
+ */
+const CONCIERGE_MENU: NavItem = {
+  label: "Concierge",
+  href: "/enquire/vip-concierge",
+  hasDropdown: true,
+  children: [
+    { label: "Private Jet Charter", href: "/enquire/private-jet" },
+    { label: "Yacht Charter", href: "/enquire/yacht" },
+    { label: "Restaurant Reservations", href: "/enquire/dining" },
+    { label: "VIP Concierge", href: "/enquire/vip-concierge" },
+  ],
+};
+
+function withConciergeMenu(items: NavItem[]): NavItem[] {
+  if (items.some((item) => item.label === CONCIERGE_MENU.label)) {
+    return items;
+  }
+
+  return [...items, CONCIERGE_MENU];
 }

@@ -103,7 +103,7 @@ export function HotelNoRoomsPanel({
           {searching ? "Checking hotels…" : `See available hotels in ${areaLabel}`}
         </button>
         <Link
-          href="/?service=hotel#travel-search"
+          href="/hotels"
           className="inline-flex min-h-11 items-center rounded-lg border border-border-soft bg-white px-5 text-sm font-extrabold text-brand-navy transition hover:bg-[#fffaf2] dark:bg-white/10 dark:text-white"
         >
           Change dates

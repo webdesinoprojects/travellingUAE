@@ -5,42 +5,46 @@
 
 :root {
   color-scheme: light;
-  --background: #f5eadb;
-  --foreground: #071739;
-  --surface: #fffaf2;
-  --surface-muted: #e8f7ff;
-  --surface-strong: #ead7bd;
-  --brand-navy: #071739;
-  --brand-blue: #123f76;
-  --brand-blue-strong: #071739;
-  --brand-sky: #c2e8ff;
-  --brand-sand: #e3c39d;
-  --brand-brown: #a68768;
-  --brand-yellow: #e3c39d;
-  --brand-red: #123f76;
-  --brand-green: #a68768;
-  --border-soft: #d8c6ae;
-  --font-body: var(--font-manrope), "Segoe UI", Arial, sans-serif;
-  --font-heading: var(--font-sora), "Segoe UI", Arial, sans-serif;
+  /* Fly Time concierge palette: ink, ivory and champagne gold. The old
+     brand-* names are kept so every existing page picks up the new look:
+     navy -> ink, blue -> deep gold (accent text / buttons), sky -> champagne
+     (light text on dark), sand -> gold. */
+  --background: #f6f1e8;
+  --foreground: #16130f;
+  --surface: #fffcf6;
+  --surface-muted: #efe7da;
+  --surface-strong: #e6dac6;
+  --brand-navy: #16130f;
+  --brand-blue: #8a6a37;
+  --brand-blue-strong: #16130f;
+  --brand-sky: #e9dfcc;
+  --brand-sand: #c9a96e;
+  --brand-brown: #a08458;
+  --brand-yellow: #c9a96e;
+  --brand-red: #8a6a37;
+  --brand-green: #a08458;
+  --border-soft: #ddd0bb;
+  --font-body: var(--font-jost), "Segoe UI", Arial, sans-serif;
+  --font-heading: var(--font-cormorant), Georgia, "Times New Roman", serif;
 
   /* shadcn/ui tokens, mapped onto the Fly Time brand palette. */
-  --radius: 0.5rem;
+  --radius: 0.25rem;
   --card: var(--surface);
   --card-foreground: var(--foreground);
-  --popover: #fffaf2;
+  --popover: #fffcf6;
   --popover-foreground: var(--foreground);
-  --primary: #123f76;
-  --primary-foreground: #ffffff;
-  --secondary: #ead7bd;
-  --secondary-foreground: #071739;
-  --muted: #f3e9da;
-  --muted-foreground: #6b5a48;
-  --accent: #e8f7ff;
-  --accent-foreground: #071739;
-  --destructive: #c0392b;
-  --border: #d8c6ae;
-  --input: #d8c6ae;
-  --ring: #123f76;
+  --primary: #16130f;
+  --primary-foreground: #f6f1e8;
+  --secondary: #e6dac6;
+  --secondary-foreground: #16130f;
+  --muted: #efe7da;
+  --muted-foreground: #6e6252;
+  --accent: #efe7da;
+  --accent-foreground: #16130f;
+  --destructive: #b3261e;
+  --border: #ddd0bb;
+  --input: #d3c4ab;
+  --ring: #a08458;
 }
 
 @theme inline {
@@ -85,37 +89,37 @@
 
 .dark {
   color-scheme: dark;
-  --background: #000000;
-  --foreground: #f8fbff;
-  --surface: #080808;
-  --surface-muted: #141414;
-  --surface-strong: #1f1f1f;
-  --brand-navy: #000000;
-  --brand-blue: #e3c39d;
-  --brand-blue-strong: #ffffff;
-  --brand-sky: #c2e8ff;
-  --brand-sand: #e3c39d;
-  --brand-brown: #c7ab8c;
-  --brand-yellow: #e3c39d;
-  --brand-red: #e3c39d;
-  --brand-green: #a68768;
-  --border-soft: #2b2b2b;
-  --card: #0b0b0b;
+  --background: #0c0b09;
+  --foreground: #f3ede2;
+  --surface: #13110e;
+  --surface-muted: #1a1814;
+  --surface-strong: #24211b;
+  --brand-navy: #0c0b09;
+  --brand-blue: #c9a96e;
+  --brand-blue-strong: #f3ede2;
+  --brand-sky: #e9dfcc;
+  --brand-sand: #c9a96e;
+  --brand-brown: #b59a6c;
+  --brand-yellow: #c9a96e;
+  --brand-red: #c9a96e;
+  --brand-green: #a08458;
+  --border-soft: #2e2a23;
+  --card: #13110e;
   --card-foreground: var(--foreground);
-  --popover: #0f0f0f;
+  --popover: #16140f;
   --popover-foreground: var(--foreground);
-  --primary: #e3c39d;
-  --primary-foreground: #071739;
-  --secondary: #1f1f1f;
-  --secondary-foreground: #f8fbff;
-  --muted: #141414;
-  --muted-foreground: #a3a3a3;
-  --accent: #1f1f1f;
-  --accent-foreground: #f8fbff;
-  --destructive: #f87171;
-  --border: #2b2b2b;
-  --input: #333333;
-  --ring: #e3c39d;
+  --primary: #c9a96e;
+  --primary-foreground: #0c0b09;
+  --secondary: #24211b;
+  --secondary-foreground: #f3ede2;
+  --muted: #1a1814;
+  --muted-foreground: #a69c8b;
+  --accent: #24211b;
+  --accent-foreground: #f3ede2;
+  --destructive: #f2867c;
+  --border: #2e2a23;
+  --input: #3a352c;
+  --ring: #c9a96e;
 }
 
 html {
@@ -133,11 +137,7 @@ html {
 
 body {
   min-height: 100%;
-  background:
-    radial-gradient(circle at 12% 5%, rgb(194 232 255 / 0.46), transparent 28rem),
-    radial-gradient(circle at 88% 3%, rgb(166 135 104 / 0.24), transparent 24rem),
-    linear-gradient(180deg, rgb(255 250 242 / 0.84), rgb(245 234 219 / 0.9) 46%, rgb(232 247 255 / 0.52)),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
   text-rendering: optimizeLegibility;
@@ -145,11 +145,7 @@ body {
 }
 
 .dark body {
-  background:
-    radial-gradient(circle at 12% 5%, rgb(255 255 255 / 0.07), transparent 25rem),
-    radial-gradient(circle at 88% 3%, rgb(227 195 157 / 0.1), transparent 22rem),
-    linear-gradient(180deg, #000000, #050505 48%, #000000),
-    var(--background);
+  background: var(--background);
 }
 
 button:not(:disabled),
@@ -157,15 +153,18 @@ button:not(:disabled),
   cursor: pointer;
 }
 
-input,
-button,
-select,
-textarea {
-  font: inherit;
+/* In the base layer so Tailwind text-* utilities on buttons and inputs win. */
+@layer base {
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
+  }
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--brand-sky) 40%, transparent);
+  background: color-mix(in oklab, var(--brand-sand) 45%, transparent);
 }
 
 .no-scrollbar {
@@ -178,8 +177,8 @@ textarea {
 
 .hero-mask {
   background:
-    linear-gradient(90deg, rgb(7 23 57 / 0.86), rgb(7 23 57 / 0.2) 55%, rgb(7 23 57 / 0.56)),
-    linear-gradient(180deg, rgb(7 23 57 / 0.2), rgb(7 23 57 / 0.76));
+    linear-gradient(90deg, rgb(10 9 7 / 0.88), rgb(10 9 7 / 0.35) 58%, rgb(10 9 7 / 0.55)),
+    linear-gradient(180deg, rgb(10 9 7 / 0.35), rgb(10 9 7 / 0.82));
 }
 
 .soft-card-shadow {
@@ -258,7 +257,7 @@ textarea {
 }
 
 .modern-card {
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 
 @keyframes flytime-marquee {
@@ -276,6 +275,135 @@ textarea {
 
 .marquee-group:hover .marquee-track {
   animation-play-state: paused;
+}
+
+/* ---- Concierge design language ---------------------------------------- */
+
+/* Public pages use a lighter, more refined weight scale than the old design.
+   Tailwind v4's font-bold / font-extrabold / font-black utilities read these
+   variables, so every page and form picks this up without class changes. The
+   admin (outside [data-public-site]) keeps the default scale. */
+[data-public-site] {
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 500;
+  --font-weight-black: 600;
+}
+
+/* Public pages: headings use the serif display face. Not in a layer on
+   purpose, so it also wins over older sans/weight utilities. Small uppercase
+   labels (.lux-eyebrow) and .lux-display headings keep their own styles. */
+[data-public-site] :is(h1, h2, h3):not(.lux-display, .lux-eyebrow) {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+/* Hide the page scrollbar on the public site (scrolling still works). */
+html:has([data-public-site]) {
+  scrollbar-width: none;
+}
+
+html:has([data-public-site])::-webkit-scrollbar {
+  display: none;
+}
+
+/* Components layer: utilities (min-h-*, w-full, text-*) can still override. */
+@layer components {
+  /* Small uppercase label above headings: "OUR SERVICES · CONCIERGE". */
+  .lux-eyebrow {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--brand-blue);
+  }
+
+  /* Large serif display headings. */
+  .lux-display {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Thin gold rule used beside eyebrows and between blocks. */
+  .lux-rule {
+    display: inline-block;
+    height: 1px;
+    width: 2.5rem;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  /* Section that is always ink-dark regardless of the light/dark theme. */
+  .lux-dark {
+    --lux-ink: #0c0b09;
+    background: var(--lux-ink);
+    color: #f3ede2;
+  }
+
+  .lux-dark .lux-eyebrow {
+    color: #c9a96e;
+  }
+
+  .lux-btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding-inline: 1.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .lux-btn-gold {
+    background: #c9a96e;
+    color: #0c0b09;
+  }
+
+  .lux-btn-gold:hover {
+    background: #dcc08c;
+  }
+
+  .lux-btn-ghost {
+    border: 1px solid rgb(243 237 226 / 0.35);
+    color: #f3ede2;
+  }
+
+  .lux-btn-ghost:hover {
+    border-color: #c9a96e;
+    color: #c9a96e;
+  }
+
+  .lux-btn-ink {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .lux-btn-ink:hover {
+    background: var(--brand-blue);
+    color: #fffcf6;
+  }
+
+  .lux-btn-outline {
+    border: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+    color: var(--foreground);
+  }
+
+  .lux-btn-outline:hover {
+    border-color: var(--brand-blue);
+    color: var(--brand-blue);
+  }
 }
 
 ::view-transition-old(root),

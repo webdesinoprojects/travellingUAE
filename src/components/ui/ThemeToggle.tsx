@@ -46,7 +46,7 @@ function applyTheme(theme: Theme) {
   }
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ tone = "default" }: { tone?: "default" | "onDark" }) {
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -99,7 +99,11 @@ export function ThemeToggle() {
       type="button"
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       onClick={toggleTheme}
-      className="relative grid size-10 overflow-hidden rounded-lg border border-border-soft bg-surface text-brand-navy shadow-sm transition hover:border-brand-blue hover:bg-brand-sky/70 dark:bg-white/[0.08] dark:text-white dark:hover:border-brand-sand"
+      className={
+        tone === "onDark"
+          ? "relative grid size-9 overflow-hidden border border-white/15 bg-transparent text-[#f3ede2]/85 transition hover:border-[#c9a96e] hover:text-[#c9a96e]"
+          : "relative grid size-10 overflow-hidden rounded-lg border border-border-soft bg-surface text-brand-navy shadow-sm transition hover:border-brand-blue hover:bg-surface-muted dark:bg-white/[0.08] dark:text-white dark:hover:border-brand-sand"
+      }
     >
       {/* Icons switch with the `dark:` variant (pure CSS), so the markup is
           identical on server and client whatever the theme. */}

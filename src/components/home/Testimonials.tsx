@@ -19,15 +19,15 @@ type TestimonialsProps = {
 
 export function Testimonials({ testimonials, section }: TestimonialsProps) {
   return (
-    <section className="bg-brand-sky/38 px-4 py-16 text-brand-navy dark:bg-brand-navy dark:text-white sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-[1240px]">
+    <section className="bg-background py-20 text-foreground sm:py-28">
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <SectionHeading
           eyebrow={section.eyebrow}
           title={section.title}
           description={section.description}
         />
 
-        <div className="mt-10 grid auto-rows-[238px] gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid auto-rows-[238px] gap-5 md:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((testimonial, index) => (
             <article
               key={testimonial.author}

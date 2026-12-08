@@ -16,7 +16,11 @@ export type ServiceEnquiryKey =
   | "customized-packages"
   | "assist-service"
   | "cruise"
-  | "hotel";
+  | "hotel"
+  | "private-jet"
+  | "dining"
+  | "yacht"
+  | "vip-concierge";
 
 export type EnquiryFieldType =
   | "text"
@@ -437,6 +441,172 @@ export const SERVICE_ENQUIRIES: Record<ServiceEnquiryKey, ServiceEnquiryConfig> 
         start: "checkIn",
         end: "checkOut",
         message: "Check-out can't be before check-in.",
+      },
+    ],
+  },
+  "private-jet": {
+    key: "private-jet",
+    label: "Private Jet",
+    title: "Charter a private jet",
+    intro:
+      "Share your route, dates and party size. Our aviation desk sources suitable aircraft from vetted operators and comes back with options.",
+    subject: "Private jet charter enquiry",
+    primaryDateField: "departDate",
+    primaryCountField: "passengers",
+    fields: [
+      {
+        key: "tripType",
+        label: "Trip type",
+        type: "select",
+        required: true,
+        defaultValue: "one-way",
+        options: [
+          { value: "one-way", label: "One way" },
+          { value: "return", label: "Return" },
+          { value: "multi-leg", label: "Multi-leg" },
+        ],
+      },
+      {
+        key: "aircraft",
+        label: "Aircraft category",
+        type: "select",
+        required: true,
+        defaultValue: "any",
+        prefill: ["aircraft"],
+        options: [
+          { value: "any", label: "Recommend for me" },
+          { value: "light", label: "Light jet (6-8 seats)" },
+          { value: "midsize", label: "Midsize jet (7-9 seats)" },
+          { value: "super-midsize", label: "Super midsize jet (8-10 seats)" },
+          { value: "heavy", label: "Heavy jet (10-16 seats)" },
+          { value: "ultra-long-range", label: "Ultra long range (12-19 seats)" },
+        ],
+      },
+      { key: "from", label: "From", type: "text", required: true, minLength: 2, maxLength: 120, placeholder: "City or airport", prefill: ["from"] },
+      { key: "to", label: "To", type: "text", required: true, minLength: 2, maxLength: 120, placeholder: "City or airport", prefill: ["to", "destination"] },
+      { key: "departDate", label: "Departure date", type: "date", required: true, notPast: true, prefill: ["depart", "date"] },
+      { key: "returnDate", label: "Return date", type: "date", notPast: true, prefill: ["return"] },
+      { key: "passengers", label: "Passengers", type: "number", required: true, min: 1, max: 19, defaultValue: "2", prefill: ["passengers", "travelers"] },
+      notesField("Other legs, catering or special requests"),
+    ],
+    rules: [
+      {
+        type: "requiredIf",
+        field: "returnDate",
+        when: { field: "tripType", equals: "return" },
+        message: "Select a return date for a return trip.",
+      },
+      {
+        type: "dateOrder",
+        start: "departDate",
+        end: "returnDate",
+        message: "Return date must be on or after departure.",
+      },
+    ],
+  },
+  dining: {
+    key: "dining",
+    label: "Restaurant Reservations",
+    title: "Reserve a table",
+    intro:
+      "Tell us where and when. We secure tables at sought-after restaurants, rooftop lounges and chef's tables, and arrange special occasions.",
+    subject: "Restaurant reservation enquiry",
+    primaryDateField: "date",
+    primaryCountField: "guests",
+    fields: [
+      { key: "city", label: "City", type: "text", required: true, minLength: 2, maxLength: 120, defaultValue: "Dubai", prefill: ["city", "destination"] },
+      { key: "restaurant", label: "Restaurant", type: "text", maxLength: 160, placeholder: "Name, or the kind of place you want", prefill: ["restaurant"] },
+      { key: "date", label: "Date", type: "date", required: true, notPast: true, prefill: ["date"] },
+      { key: "time", label: "Time", type: "time", required: true, defaultValue: "20:00" },
+      { key: "guests", label: "Guests", type: "number", required: true, min: 1, max: 40, defaultValue: "2", prefill: ["guests", "travelers"] },
+      {
+        key: "occasion",
+        label: "Occasion",
+        type: "select",
+        required: true,
+        defaultValue: "none",
+        options: [
+          { value: "none", label: "No special occasion" },
+          { value: "birthday", label: "Birthday" },
+          { value: "anniversary", label: "Anniversary" },
+          { value: "proposal", label: "Proposal" },
+          { value: "business", label: "Business dinner" },
+          { value: "other", label: "Other celebration" },
+        ],
+      },
+      notesField("Seating, dietary needs or arrangements"),
+    ],
+  },
+  yacht: {
+    key: "yacht",
+    label: "Yacht Charter",
+    title: "Charter a yacht",
+    intro:
+      "Private yacht charters along the Dubai coastline, from sunset cruises to full-day celebrations with onboard hospitality.",
+    subject: "Yacht charter enquiry",
+    primaryDateField: "date",
+    primaryCountField: "guests",
+    fields: [
+      { key: "location", label: "Departure marina", type: "text", required: true, minLength: 2, maxLength: 120, defaultValue: "Dubai Marina", prefill: ["location", "destination"] },
+      { key: "date", label: "Date", type: "date", required: true, notPast: true, prefill: ["date"] },
+      { key: "startTime", label: "Start time", type: "time", required: true, defaultValue: "17:00" },
+      { key: "hours", label: "Hours on board", type: "number", required: true, min: 2, max: 24, defaultValue: "3" },
+      { key: "guests", label: "Guests", type: "number", required: true, min: 1, max: 150, defaultValue: "6", prefill: ["guests", "travelers"] },
+      {
+        key: "yachtSize",
+        label: "Yacht size",
+        type: "select",
+        required: true,
+        defaultValue: "any",
+        options: [
+          { value: "any", label: "Recommend for me" },
+          { value: "up-to-50", label: "Up to 50 ft" },
+          { value: "50-80", label: "50 - 80 ft" },
+          { value: "80-120", label: "80 - 120 ft" },
+          { value: "120-plus", label: "120 ft and above" },
+        ],
+      },
+      notesField("Catering, decor, water sports or other requests"),
+    ],
+  },
+  "vip-concierge": {
+    key: "vip-concierge",
+    label: "VIP Concierge",
+    title: "Request VIP concierge assistance",
+    intro:
+      "Personal assistance for special requests: VIP arrangements and protocol, event access, celebrations and lifestyle sourcing.",
+    subject: "VIP concierge enquiry",
+    primaryDateField: "date",
+    primaryCountField: "guests",
+    fields: [
+      {
+        key: "requestType",
+        label: "Request",
+        type: "select",
+        required: true,
+        defaultValue: "vip-arrangements",
+        prefill: ["request"],
+        options: [
+          { value: "vip-arrangements", label: "VIP arrangements & protocol" },
+          { value: "events", label: "Event & entertainment access" },
+          { value: "celebration", label: "Private celebration" },
+          { value: "lifestyle", label: "Personal lifestyle sourcing" },
+          { value: "multi-destination", label: "Multi-destination coordination" },
+          { value: "other", label: "Something else" },
+        ],
+      },
+      { key: "city", label: "City", type: "text", required: true, minLength: 2, maxLength: 120, defaultValue: "Dubai", prefill: ["city", "destination"] },
+      { key: "date", label: "Date needed", type: "date", required: true, notPast: true, prefill: ["date"] },
+      { key: "guests", label: "Guests", type: "number", required: true, min: 1, max: 200, defaultValue: "1", prefill: ["guests", "travelers"] },
+      {
+        key: "notes",
+        label: "Tell us about your request",
+        type: "textarea",
+        required: true,
+        minLength: 10,
+        maxLength: 1500,
+        placeholder: "What you have in mind, timings, preferences...",
+        wide: true,
       },
     ],
   },

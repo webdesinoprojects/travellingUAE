@@ -45,7 +45,7 @@ export function EsimPromoFlag({
   }
 
   return (
-    <span className="flag-chip grid size-11 shrink-0 place-items-center bg-brand-sky text-sm font-black text-brand-navy">
+    <span className="flag-chip grid size-11 shrink-0 place-items-center bg-surface-muted text-xs font-medium tracking-[0.08em] text-brand-blue">
       {display.label}
     </span>
   );

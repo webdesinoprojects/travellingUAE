@@ -5,29 +5,27 @@ type SectionHeadingProps = {
   align?: "left" | "center";
 };
 
+/** Concierge-style section heading: gold eyebrow, serif uppercase title. */
 export function SectionHeading({
   title,
   eyebrow,
   description,
   align = "center",
 }: SectionHeadingProps) {
+  const centered = align === "center";
+
   return (
-    <div
-      className={[
-        "mx-auto max-w-5xl",
-        align === "center" ? "text-center" : "text-left",
-      ].join(" ")}
-    >
+    <div className={["max-w-3xl", centered ? "mx-auto text-center" : "text-start"].join(" ")}>
       {eyebrow ? (
-        <p className="mb-3 text-sm font-extrabold uppercase text-brand-brown">
+        <p className={["lux-eyebrow flex items-center gap-3", centered ? "justify-center" : ""].join(" ")}>
+          <span className="lux-rule" aria-hidden="true" />
           {eyebrow}
+          {centered ? <span className="lux-rule" aria-hidden="true" /> : null}
         </p>
       ) : null}
-      <h2 className="font-serif text-4xl font-semibold leading-[1.05] text-brand-navy dark:text-white sm:text-5xl lg:text-6xl">
-        {title}
-      </h2>
+      <h2 className="lux-display mt-5 text-[2.3rem] sm:text-5xl">{title}</h2>
       {description ? (
-        <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-brand-blue/78 dark:text-brand-sky sm:text-lg">
+        <p className={["mt-5 text-base leading-8 opacity-75", centered ? "mx-auto max-w-2xl" : ""].join(" ")}>
           {description}
         </p>
       ) : null}
