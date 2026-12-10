@@ -9,10 +9,35 @@ import type {
 } from "@/types/travel";
 
 export const navItems: NavItem[] = [
-  { label: "Flights", href: "/?service=flight#travel-search" },
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/#about" },
   {
-    label: "Visa Desk",
-    href: "/?service=visa#travel-search",
+    label: "Travel Desk",
+    href: "/enquire/transfers",
+    hasDropdown: true,
+    children: [
+      { label: "Flights", href: "/enquire/flight" },
+      { label: "Hotels", href: "/hotels" },
+      { label: "Transfers", href: "/enquire/transfers" },
+      { label: "Car Rental", href: "/enquire/car-rental" },
+      { label: "Insurance", href: "/enquire/insurance" },
+      { label: "Assist Service", href: "/enquire/assist-service" },
+      { label: "E-SIM", href: "/esim" },
+    ],
+  },
+  {
+    label: "Holidays",
+    href: "/trips",
+    hasDropdown: true,
+    children: [
+      { label: "Holiday Packages", href: "/trips" },
+      { label: "Customised Packages", href: "/enquire/customized-packages" },
+      { label: "Hajj & Umrah", href: "/hajj-umrah" },
+    ],
+  },
+  {
+    label: "Visa",
+    href: "/gulf-visa",
     hasDropdown: true,
     children: [
       { label: "Gulf Visa", href: "/gulf-visa" },
@@ -20,31 +45,16 @@ export const navItems: NavItem[] = [
     ],
   },
   {
-    label: "Holidays",
-    href: "/?service=packages#travel-search",
+    label: "Concierge",
+    href: "/enquire/vip-concierge",
     hasDropdown: true,
     children: [
-      { label: "Holiday Packages", href: "/?service=packages#travel-search" },
-      {
-        label: "Customised Packages",
-        href: "/?service=customized-packages#travel-search",
-      },
-      { label: "Hajj & Umrah", href: "/hajj-umrah" },
+      { label: "Private Jet Charter", href: "/enquire/private-jet" },
+      { label: "Yacht Charter", href: "/enquire/yacht" },
+      { label: "Restaurant Reservations", href: "/enquire/dining" },
+      { label: "VIP Concierge", href: "/enquire/vip-concierge" },
     ],
   },
-  {
-    label: "Travel Desk",
-    href: "/?service=transfers#travel-search",
-    hasDropdown: true,
-    children: [
-      { label: "Transfers", href: "/?service=transfers#travel-search" },
-      { label: "Car Rental", href: "/?service=car-rental#travel-search" },
-      { label: "Insurance", href: "/?service=insurance#travel-search" },
-      { label: "Assist Service", href: "/?service=assist-service#travel-search" },
-      { label: "E-SIM", href: "/?service=e-sim#travel-search" },
-    ],
-  },
-  { label: "Hajj & Umrah", href: "/hajj-umrah" },
 ];
 
 export const primarySearchServices: HeroTab[] = [

@@ -6,6 +6,7 @@ import {
   footerColumns as fallbackFooterColumns,
   navItems as fallbackNavItems,
 } from "@/data/travel";
+import { normalizeHeaderNavigation } from "@/lib/header-navigation";
 import { logServerError } from "@/server/http/response";
 import {
   getSupabasePublicServerClient,
@@ -183,11 +184,9 @@ export const getPublicFooterColumns = cache(async () => {
 export const getPublicHeaderNavigation = cache(async () => {
   const fromSupabase = await fetchNavigationFromSupabase("header");
 
-  if (fromSupabase?.length) {
-    return fromSupabase;
-  }
-
-  return fallbackNavItems;
+  return normalizeHeaderNavigation(
+    fromSupabase?.length ? fromSupabase : fallbackNavItems,
+  );
 });
 
 async function fetchPageFromSupabase(slug: string) {

@@ -36,6 +36,8 @@ export const metadata: Metadata = {
 };
 
 const navTranslationKeys: Record<string, string> = {
+  Home: "nav.home",
+  "About Us": "nav.aboutUs",
   Flights: "nav.flight",
   Flight: "nav.flight",
   "Visa Desk": "nav.visaDesk",
@@ -46,11 +48,13 @@ const navTranslationKeys: Record<string, string> = {
   Holidays: "nav.holidays",
   "Holiday Packages": "nav.holidayPackages",
   Hotel: "nav.hotel",
+  Hotels: "nav.hotels",
   Packages: "nav.packages",
   Wellness: "nav.wellness",
   "Travel Desk": "nav.travelDesk",
   "Hajj & Umrah": "nav.hajjUmrah",
   Visa: "nav.visa",
+  Concierge: "nav.concierge",
   More: "nav.more",
   Transfers: "nav.transfers",
   "Car Rental": "nav.carRental",
@@ -80,14 +84,7 @@ export default async function RootLayout({
     currentLocale.code,
     "common",
   );
-  const localizedNavItems = localizeNavigation(
-    withConciergeMenu(
-      navItems.filter(
-        (item) => item.label !== "Wellness" && item.label !== "Journal",
-      ),
-    ),
-    commonTranslations,
-  );
+  const localizedNavItems = localizeNavigation(navItems, commonTranslations);
   const headerCopy = {
     enquire: readPublicMessage(
       commonTranslations,
@@ -148,28 +145,4 @@ function localizeNavLabel(
   }
 
   return readPublicMessage(translations, "common", key, label);
-}
-
-/**
- * The concierge services (enquiry only) are not CMS navigation rows yet, so
- * the menu is added here unless an editor already created one.
- */
-const CONCIERGE_MENU: NavItem = {
-  label: "Concierge",
-  href: "/enquire/vip-concierge",
-  hasDropdown: true,
-  children: [
-    { label: "Private Jet Charter", href: "/enquire/private-jet" },
-    { label: "Yacht Charter", href: "/enquire/yacht" },
-    { label: "Restaurant Reservations", href: "/enquire/dining" },
-    { label: "VIP Concierge", href: "/enquire/vip-concierge" },
-  ],
-};
-
-function withConciergeMenu(items: NavItem[]): NavItem[] {
-  if (items.some((item) => item.label === CONCIERGE_MENU.label)) {
-    return items;
-  }
-
-  return [...items, CONCIERGE_MENU];
 }

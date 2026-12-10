@@ -405,6 +405,10 @@ function MobileLanguageLinks({
 }
 
 function isActivePath(pathname: string, item: NavItem) {
+  if (item.href === "/") {
+    return pathname === "/";
+  }
+
   const hrefs = [item.href, ...(item.children ?? []).map((child) => child.href)]
     .map((href) => href.split(/[?#]/)[0])
     .filter((href) => href && href !== "/");
