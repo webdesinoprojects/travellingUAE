@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ export function BookPackageButton({
   className?: string;
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -47,8 +49,8 @@ export function BookPackageButton({
   if (mode === "enquiry") {
     return (
       <Link href={enquiryHref} className={buttonClassName}>
-        {label}
-        <ArrowRight aria-hidden="true" className="size-4" />
+        {t(label)}
+        <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
       </Link>
     );
   }
@@ -97,8 +99,8 @@ export function BookPackageButton({
         {pending ? (
           <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
         ) : null}
-        {pending ? "Starting booking..." : label}
-        {pending ? null : <ArrowRight aria-hidden="true" className="size-4" />}
+        {pending ? t("Starting booking...") : t(label)}
+        {pending ? null : <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />}
       </button>
       {error ? (
         <p role="alert" className="text-xs font-bold text-rose-600 dark:text-rose-300">

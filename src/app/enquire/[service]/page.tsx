@@ -5,11 +5,13 @@ import { notFound } from "next/navigation";
 
 import { ServiceEnquiryForm } from "@/components/enquiry/ServiceEnquiryForm";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { tr } from "@/lib/i18n";
 import {
   SERVICE_ENQUIRIES,
   isServiceEnquiryKey,
   prefillEnquiryValues,
 } from "@/lib/service-enquiry";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +45,8 @@ export default async function ServiceEnquiryPage({ params, searchParams }: PageP
   }
 
   const config = SERVICE_ENQUIRIES[service];
-  const rawParams = await searchParams;
+  const [rawParams, locale] = await Promise.all([searchParams, getCurrentPublicLocale()]);
+  const t = (text: string) => tr(locale.code, text);
   const flatParams = Object.fromEntries(
     Object.entries(rawParams).map(([key, value]) => [
       key,
@@ -54,39 +57,40 @@ export default async function ServiceEnquiryPage({ params, searchParams }: PageP
 
   return (
     <>
-      <main className="min-h-screen bg-background pb-20 pt-32 text-brand-navy dark:text-white">
+      <main className="min-h-screen bg-background pb-20 pt-32 text-foreground">
         <section className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-12">
           <div className="min-w-0">
             <nav
               aria-label="Breadcrumb"
-              className="mb-6 flex items-center gap-2 text-sm font-semibold text-foreground-muted"
+              className="mb-6 flex items-center gap-2 text-sm font-semibold text-muted-foreground"
             >
               <Link href="/" className="transition hover:text-brand-blue">
-                Home
+                {t("Home")}
               </Link>
-              <ChevronRight aria-hidden="true" className="size-4" />
-              <span className="text-brand-blue">{config.label}</span>
+              <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+              <span className="text-brand-blue">{t(config.label)}</span>
             </nav>
             <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-blue dark:text-brand-sand">
-              {config.label} enquiry
+              {t(config.label)}
             </p>
             <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">
-              {config.title}
+              {t(config.title)}
             </h1>
-            <p className="mt-4 max-w-xl text-base font-semibold leading-7 text-brand-navy/75 dark:text-white/70">
-              {config.intro}
+            <p className="mt-4 max-w-xl text-base font-semibold leading-7 text-foreground/75">
+              {t(config.intro)}
             </p>
             <ol className="mt-8 grid max-w-xl gap-3">
               {STEPS.map((step) => (
-                <li key={step} className="flex gap-3 text-sm font-semibold leading-6 text-brand-navy/85 dark:text-white/78">
+                <li key={step} className="flex gap-3 text-sm font-semibold leading-6 text-foreground/85">
                   <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-blue dark:text-brand-sky" />
-                  <span>{step}</span>
+                  <span>{t(step)}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-8 max-w-xl text-xs font-semibold leading-5 text-brand-navy/55 dark:text-white/50">
-              This is a no-obligation request. Nothing is booked or charged until you
-              confirm a quote with our team.
+            <p className="mt-8 max-w-xl text-xs font-semibold leading-5 text-muted-foreground">
+              {t(
+                "This is a no-obligation request. Nothing is booked or charged until you confirm a quote with our team.",
+              )}
             </p>
           </div>
 

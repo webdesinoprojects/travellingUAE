@@ -8,11 +8,14 @@ import { HotelLocationCard } from "@/components/hotels/HotelLocationCard";
 import { HotelNoRoomsPanel } from "@/components/hotels/HotelNoRoomsPanel";
 import { RecentlyViewedHotels } from "@/components/hotels/RecentlyViewedHotels";
 import { StandaloneHotelRates } from "@/components/hotels/StandaloneHotelRates";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
+import { tr } from "@/lib/i18n";
 import { isStandaloneHotelBookingEnabled } from "@/server/hotels/booking";
 import {
   getHotelDetail,
   HOTEL_SEARCH_COOKIE,
 } from "@/server/hotels/search";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 import type { HotelStaticContentDTO } from "@/types/hotels";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +27,13 @@ export default async function HotelDetailPage({
   params: Promise<{ hotelId: string }>;
   searchParams: Promise<{ search?: string }>;
 }) {
-  const [{ hotelId }, { search = "" }, cookieStore] = await Promise.all([
+  const [{ hotelId }, { search = "" }, cookieStore, locale] = await Promise.all([
     params,
     searchParams,
     cookies(),
+    getCurrentPublicLocale(),
   ]);
+  const t = (text: string) => tr(locale.code, text);
   const detail = await getHotelDetail(
     search,
     hotelId,
@@ -39,9 +44,9 @@ export default async function HotelDetailPage({
     return (
       <main className="grid min-h-screen place-items-center bg-background px-4 pt-24">
         <div className="rounded-lg border border-border-soft bg-surface p-8 text-center">
-          <h1 className="text-3xl font-black">Room availability expired</h1>
+          <h1 className="text-3xl font-black">{t("Room availability expired")}</h1>
           <Link href="/hotels" className="mt-5 inline-flex font-extrabold text-brand-blue">
-            Start a new hotel search
+            {t("Start a new hotel search")}
           </Link>
         </div>
       </main>
@@ -93,12 +98,12 @@ export default async function HotelDetailPage({
     <main className="min-h-screen bg-background pb-20 pt-28 text-brand-navy dark:text-white">
       <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6">
         {/* Breadcrumb */}
-        <nav className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-brand-navy/55 dark:text-white/55">
+            <nav className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-brand-navy/55 dark:text-white/55">
           <Link href={`/hotels?search=${detail.searchId}`} className="inline-flex items-center gap-1.5 text-brand-blue dark:text-brand-sand">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Results
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            {t("Results")}
           </Link>
-          <ChevronRight className="size-3.5" aria-hidden="true" />
+          <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
           <span className="truncate text-brand-navy dark:text-white">{detail.hotel.name}</span>
         </nav>
 
@@ -120,10 +125,10 @@ export default async function HotelDetailPage({
             </div>
             <div className="flex shrink-0 flex-wrap items-center justify-start gap-x-5 gap-y-3 sm:justify-end">
               {startingRate ? (
-                <div className="text-left sm:text-right">
-                  <span className="block text-xs font-bold uppercase text-brand-navy/50 dark:text-white/50">From</span>
+                <div className="text-start sm:text-end">
+                  <span className="block text-xs font-bold uppercase text-brand-navy/50 dark:text-white/50">{t("From")}</span>
                   <span className="text-2xl font-black">
-                    {startingRate.currency} {startingRate.amount.toLocaleString("en")}
+                    <ConvertedAmount amount={startingRate.amount} sourceCurrency={startingRate.currency} />
                   </span>
                 </div>
               ) : null}
@@ -131,7 +136,7 @@ export default async function HotelDetailPage({
                 href="#rooms"
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-blue px-5 text-sm font-extrabold text-white transition hover:bg-brand-navy"
               >
-                {detail.rates.length > 0 ? "Show rooms" : "No rooms for these dates"}
+                {detail.rates.length > 0 ? t("Show rooms") : t("No rooms for these dates")}
               </a>
             </div>
           </div>

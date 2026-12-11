@@ -4,11 +4,15 @@ import { usePathname } from "next/navigation";
 
 import { Header } from "@/components/layout/Header";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
+import { LocaleProvider } from "@/components/providers/LocaleProvider";
+import type { DisplayCurrency } from "@/lib/currency";
 import type { PublicHeaderCopy, PublicLocale } from "@/types/locale";
 import type { NavItem } from "@/types/travel";
 
 type AppChromeProps = {
   children: React.ReactNode;
+  currentCurrency: DisplayCurrency;
   currentLocale: PublicLocale;
   headerCopy: PublicHeaderCopy;
   locales: PublicLocale[];
@@ -17,6 +21,7 @@ type AppChromeProps = {
 
 export function AppChrome({
   children,
+  currentCurrency,
   currentLocale,
   headerCopy,
   locales,
@@ -32,15 +37,19 @@ export function AppChrome({
   // `data-public-site` scopes the public type styles in globals.css so the
   // admin keeps its own look; `contents` keeps it out of layout.
   return (
-    <div data-public-site className="contents">
-      <Header
-        currentLocale={currentLocale}
-        copy={headerCopy}
-        locales={locales}
-        navItems={navItems}
-      />
-      {children}
-      <WhatsAppButton />
-    </div>
+    <LocaleProvider locale={currentLocale}>
+      <CurrencyProvider initialCurrency={currentCurrency}>
+        <div data-public-site className="contents">
+          <Header
+            currentLocale={currentLocale}
+            copy={headerCopy}
+            locales={locales}
+            navItems={navItems}
+          />
+          {children}
+          <WhatsAppButton />
+        </div>
+      </CurrencyProvider>
+    </LocaleProvider>
   );
 }

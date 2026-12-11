@@ -8,6 +8,7 @@ import {
 
 import type { AirhubPublicOrder } from "@/server/providers/airhub/contracts";
 import { EsimDeliveryActions } from "@/components/esim/EsimDeliveryActions";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
 import {
   buildCustomerEsimDeliveryModel,
   type CustomerEsimDeliveryModel,
@@ -47,11 +48,11 @@ export function OrderLookupPanel({ order }: { order: AirhubPublicOrder }) {
             <Info
               label="Amount"
               value={
-                order.price != null && order.currency
-                  ? `${order.currency} ${order.price.toLocaleString("en", {
-                      maximumFractionDigits: 2,
-                    })}`
-                  : "Unavailable"
+                order.price != null && order.currency ? (
+                  <ConvertedAmount amount={order.price} sourceCurrency={order.currency} showSettlementNote />
+                ) : (
+                  "Unavailable"
+                )
               }
             />
             <Info label="Email" value={order.guestEmail} />
@@ -202,7 +203,7 @@ function SectionHeading({
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-border-soft bg-white p-4 dark:bg-surface-muted">
       <dt className="text-xs font-black uppercase text-brand-navy/45 dark:text-white/45">

@@ -13,6 +13,8 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { extractPlanFeatures } from "@/server/providers/airhub/plan-display";
 import type { AirhubPublicPlan } from "@/server/providers/airhub/contracts";
 
@@ -41,6 +43,8 @@ export function PlanDetailsModal({
   countryCode: string;
   onClose: () => void;
 }) {
+  const { formatAmount } = useCurrency();
+  const { t, isArabic } = useI18n();
   const [tab, setTab] = useState<Tab>("overview");
   const features = extractPlanFeatures(plan);
 
@@ -59,7 +63,7 @@ export function PlanDetailsModal({
 
   const price =
     plan.price != null && plan.currency
-      ? `${plan.currency.toUpperCase()} ${plan.price.toLocaleString("en", { maximumFractionDigits: 2 })}`
+      ? formatAmount(plan.price, plan.currency).label
       : null;
 
   return (
@@ -95,10 +99,10 @@ export function PlanDetailsModal({
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {features.dataLabel ? <StatPill label="Data" value={features.dataLabel} /> : null}
-            {features.validityLabel ? <StatPill label="Validity" value={features.validityLabel} /> : null}
+            {features.dataLabel ? <StatPill label={t("Data")} value={features.dataLabel} /> : null}
+            {features.validityLabel ? <StatPill label={t("Validity")} value={features.validityLabel} /> : null}
             {features.countriesCovered ? (
-              <StatPill label="Coverage" value={features.countriesCovered} />
+              <StatPill label={t("Coverage")} value={features.countriesCovered} />
             ) : null}
           </div>
         </div>
@@ -118,7 +122,7 @@ export function PlanDetailsModal({
                   : "text-brand-navy/50 hover:text-brand-navy dark:text-white/50 dark:hover:text-white",
               ].join(" ")}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
@@ -137,7 +141,11 @@ export function PlanDetailsModal({
             aria-disabled={!price}
             className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-brand-blue px-5 text-sm font-extrabold text-white transition hover:bg-brand-navy aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:bg-brand-sand dark:text-brand-navy"
           >
-            {price ? `Select plan - ${price}` : "Plan unavailable"}
+            {price
+              ? isArabic
+                ? `اختر الباقة - ${price}`
+                : `Select plan - ${price}`
+              : t("Plan unavailable")}
           </Link>
         </div>
       </div>

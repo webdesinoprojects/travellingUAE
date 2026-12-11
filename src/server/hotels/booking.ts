@@ -2207,7 +2207,7 @@ function normalizeStandaloneRow(raw: Record<string, unknown>): StandaloneSession
     status: normalizeStatus(raw.status),
     price_at_hotelpage: valueOrNull(raw.price_at_hotelpage),
     price_at_prebook: valueOrNull(raw.price_at_prebook),
-    currency: typeof raw.currency === "string" ? raw.currency : "SAR",
+    currency: typeof raw.currency === "string" ? raw.currency : "AED",
     price_changed: raw.price_changed === true,
     cancellation_summary: readText(raw.cancellation_summary),
     cancellation_free_before: readText(raw.cancellation_free_before),

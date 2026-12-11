@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useState, useTransition } from "react";
 
 import { HotelImage } from "@/components/hotels/HotelImage";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
 import {
   DEFAULT_RATE_FILTER,
   computeRateFacets,
@@ -414,7 +415,7 @@ export function StandaloneHotelRates({
                           </td>
                           <td className="px-3 py-3">
                             <span className="text-lg font-black">
-                              {rate.currency} {rate.priceAmount.toLocaleString("en")}
+                              <ConvertedAmount amount={rate.priceAmount} sourceCurrency={rate.currency} />
                             </span>
                           </td>
                           <td className="px-3 py-3">
@@ -561,7 +562,7 @@ export function StandaloneHotelRates({
                     <div key={rate.rateId} className="rounded-lg border border-border-soft bg-surface-muted p-3">
                       <p className="text-sm font-black">{rate.boardBasis ?? "Room only"}</p>
                       <p className="mt-1 text-lg font-black">
-                        {rate.currency} {rate.priceAmount.toLocaleString("en")}
+                        <ConvertedAmount amount={rate.priceAmount} sourceCurrency={rate.currency} />
                       </p>
                       <div className="mt-1 grid gap-0.5 text-xs font-semibold text-brand-navy/55 dark:text-white/55">
                         <span>{formatCancellation(rate)}</span>

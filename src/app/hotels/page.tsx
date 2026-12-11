@@ -3,10 +3,12 @@ import { cookies } from "next/headers";
 
 import { HotelResults } from "@/components/hotels/HotelResults";
 import { HotelSearchLanding } from "@/components/hotels/HotelSearchLanding";
+import { tr } from "@/lib/i18n";
 import {
   getHotelSearchResults,
   HOTEL_SEARCH_COOKIE,
 } from "@/server/hotels/search";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,11 @@ export default async function HotelResultsPage({
     return <HotelSearchLanding />;
   }
 
-  const cookieStore = await cookies();
+  const [cookieStore, locale] = await Promise.all([
+    cookies(),
+    getCurrentPublicLocale(),
+  ]);
+  const t = (text: string) => tr(locale.code, text);
   const result = await getHotelSearchResults(
     search,
     cookieStore.get(HOTEL_SEARCH_COOKIE)?.value,
@@ -41,7 +47,7 @@ export default async function HotelResultsPage({
       <header className="border-b border-border-soft bg-surface">
         <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-blue dark:text-brand-sand">
-            Live hotel availability
+            {t("Live hotel availability")}
           </p>
           <h1 className="mt-1.5 font-serif text-3xl font-semibold sm:text-4xl">
             {result.destination.name}
@@ -49,15 +55,21 @@ export default async function HotelResultsPage({
           <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-brand-navy/65 dark:text-white/65">
             <span className="inline-flex items-center gap-2">
               <MapPin className="size-4" aria-hidden="true" />
-              {result.hotels.length} {result.hotels.length === 1 ? "property" : "properties"}
+              {locale.code === "ar"
+                ? `${result.hotels.length} عقار`
+                : `${result.hotels.length} ${result.hotels.length === 1 ? "property" : "properties"}`}
             </span>
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="size-4" aria-hidden="true" />
-              {result.checkIn} to {result.checkOut}
+              <span dir="ltr">{result.checkIn}</span>{" "}
+              {locale.code === "ar" ? "إلى" : "to"}{" "}
+              <span dir="ltr">{result.checkOut}</span>
             </span>
             <span className="inline-flex items-center gap-2">
               <Users className="size-4" aria-hidden="true" />
-              {guestCount} guests, {result.rooms.length} rooms
+              {locale.code === "ar"
+                ? `${guestCount} ضيوف، ${result.rooms.length} غرف`
+                : `${guestCount} guests, ${result.rooms.length} rooms`}
             </span>
           </div>
         </div>
@@ -68,9 +80,9 @@ export default async function HotelResultsPage({
           <HotelResults hotels={result.hotels} searchId={result.searchId} />
         ) : (
           <div className="rounded-lg border border-border-soft bg-surface p-8">
-            <h2 className="text-2xl font-black">No available hotels</h2>
+            <h2 className="text-2xl font-black">{t("No available hotels")}</h2>
             <p className="mt-2 text-brand-navy/60 dark:text-white/60">
-              Try different dates or room occupancy.
+              {t("Try different dates or room occupancy.")}
             </p>
           </div>
         )}

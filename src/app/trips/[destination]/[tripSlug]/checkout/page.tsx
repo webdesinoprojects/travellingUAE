@@ -15,6 +15,8 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CheckoutForm } from "@/components/trips/CheckoutForm";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
+import { CURRENCY_COOKIE_NAME, formatConvertedMoney, resolveDisplayCurrency } from "@/lib/currency";
 import { getCheckoutSummary, SESSION_COOKIE } from "@/server/itinerary/dal";
 import { hasStripeEnv } from "@/server/payments/stripe";
 import { getPublicTripPackage } from "@/server/public/dal";
@@ -45,6 +47,7 @@ export default async function CheckoutPage({
   const { destination, tripSlug } = await params;
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(SESSION_COOKIE)?.value;
+  const displayCurrency = resolveDisplayCurrency(cookieStore.get(CURRENCY_COOKIE_NAME)?.value);
 
   const [summary, pkg] = await Promise.all([
     getCheckoutSummary({
@@ -94,8 +97,17 @@ export default async function CheckoutPage({
     );
   }
 
-  const checkoutAmountLabel = stripeSessionPath
-    ? formatAmount(summary.pricing.totalPayable, summary.pricing.currency)
+  const checkoutAmountInfo = stripeSessionPath
+    ? formatConvertedMoney({
+        amount: summary.pricing.totalPayable,
+        sourceCurrency: summary.pricing.currency,
+        displayCurrency,
+      })
+    : null;
+  const checkoutAmountLabel = checkoutAmountInfo
+    ? checkoutAmountInfo.settlementLabel
+      ? `${checkoutAmountInfo.label} (${checkoutAmountInfo.settlementLabel})`
+      : checkoutAmountInfo.label
     : null;
 
   return (
@@ -271,7 +283,7 @@ function OrderSummaryCard({
                 </span>
               </span>
               <span className="shrink-0 font-extrabold">
-                {formatAmount(pricing.baseSubtotal, pricing.currency)}
+                <ConvertedAmount amount={pricing.baseSubtotal} sourceCurrency={pricing.currency} />
               </span>
             </div>
           ) : null}
@@ -302,7 +314,11 @@ function OrderSummaryCard({
                 Total due
               </span>
               <span className="text-lg font-black text-brand-blue dark:text-brand-sand">
-                {formatAmount(pricing.totalPayable, pricing.currency)}
+                <ConvertedAmount
+                  amount={pricing.totalPayable}
+                  sourceCurrency={pricing.currency}
+                  showSettlementNote
+                />
               </span>
             </div>
             {hasBasePrice && pricing.travelersCount > 1 ? (

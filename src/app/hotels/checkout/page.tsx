@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 
 import { StandaloneHotelCheckoutForm } from "@/components/hotels/StandaloneHotelCheckoutForm";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
 import {
   getStandaloneHotelCheckoutSummary,
   HOTEL_CHECKOUT_COOKIE,
@@ -88,7 +89,11 @@ export default async function StandaloneHotelCheckoutPage({
               Provider price
             </p>
             <p className="mt-1 text-3xl font-black">
-              {summary.price.currency} {summary.price.amount.toLocaleString("en")}
+              <ConvertedAmount
+                amount={summary.price.amount}
+                sourceCurrency={summary.price.currency}
+                showSettlementNote
+              />
             </p>
             {summary.payment.mode === "deposit" ? (
               <p className="mt-2 text-xs font-semibold text-brand-navy/55 dark:text-white/55">

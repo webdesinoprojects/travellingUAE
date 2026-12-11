@@ -23,6 +23,8 @@ import {
 import { addDays, differenceInCalendarDays, format, isSameDay } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { getCountryOptions } from "@/data/countries";
 import {
   HotelDestinationCombobox,
@@ -48,6 +50,8 @@ const MAX_NIGHTS = 30;
 
 export function HeroHotelSearch() {
   const router = useRouter();
+  const { currency } = useCurrency();
+  const { t, code: localeCode } = useI18n();
   const [destination, setDestination] =
     useState<HotelDestinationSelection | null>(null);
   const [checkIn, setCheckIn] = useState("");
@@ -100,8 +104,8 @@ export function HeroHotelSearch() {
             adults: room.adults,
             children: [...room.infantAges, ...room.childAges],
           })),
-          currency: "SAR",
-          language: "en",
+          currency,
+          language: localeCode === "ar" ? "ar" : "en",
         }),
       });
       const payload = (await response.json()) as {
@@ -187,7 +191,7 @@ export function HeroHotelSearch() {
           ) : (
             <Search aria-hidden="true" className="size-4" />
           )}
-          {isSubmitting ? "Searching..." : "Search hotels"}
+          {isSubmitting ? t("Searching...") : t("Search hotels")}
         </button>
       </div>
       {isSubmitting && destination ? (

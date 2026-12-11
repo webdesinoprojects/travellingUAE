@@ -2,6 +2,7 @@
 
 import { Phone } from "lucide-react";
 
+import { useI18n } from "@/components/providers/LocaleProvider";
 import {
   InputGroup,
   InputGroupAddon,
@@ -68,19 +69,20 @@ export function PhoneInput({
   invalid?: boolean;
   describedBy?: string;
 }) {
+  const { t } = useI18n();
   const selected = DIAL_CODES.find((item) => item.code === code);
 
   return (
     <div className="flex gap-2">
       <Select value={selected ? code : undefined} onValueChange={onCodeChange}>
         <SelectTrigger
-          aria-label="Country dialing code"
+          aria-label={t("Country dialing code")}
           aria-invalid={invalid}
           className="!h-11 w-[108px] shrink-0 bg-background/60"
         >
           {/* Trigger shows only flag + code so 1-, 2- and 3-digit codes all fit
               the same width; the country name stays in the dropdown list. */}
-          <SelectValue placeholder="Code">
+          <SelectValue placeholder={t("Code")}>
             {selected ? (
               <span className="flex items-center gap-1.5">
                 <span aria-hidden="true">{selected.flag}</span>
@@ -94,7 +96,7 @@ export function PhoneInput({
             <SelectItem key={item.code + item.country} value={item.code}>
               <span aria-hidden="true">{item.flag}</span>
               <span className="w-11 font-semibold tabular-nums">{item.code}</span>
-              <span className="text-muted-foreground">{item.country}</span>
+              <span className="text-muted-foreground">{t(item.country)}</span>
             </SelectItem>
           ))}
         </SelectContent>

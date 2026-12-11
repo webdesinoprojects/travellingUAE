@@ -12,6 +12,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { useI18n } from "@/components/providers/LocaleProvider";
+import { ConvertedPriceText } from "@/components/ui/ConvertedPrice";
 import type { VisaDestination, VisaPageContent } from "@/data/visa";
 import { VisaContactStack } from "@/components/visa/VisaLeadTools";
 
@@ -37,6 +39,7 @@ const supportedVisaMediaHosts = new Set([
 ]);
 
 export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
+  const { t, isArabic } = useI18n();
   const [modal, setModal] = useState<"process" | "sample" | null>(null);
 
   function handleModalApply() {
@@ -71,18 +74,18 @@ export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
               className="flex flex-wrap items-center gap-2 text-sm font-semibold text-brand-navy/78 dark:text-white/78"
             >
               <Link href="/" className="transition hover:text-brand-blue">
-                Home
+                {t("Home")}
               </Link>
-              <ChevronRight aria-hidden="true" className="size-4" />
+              <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
               <Link
                 href={`/${page.slug}`}
                 className="transition hover:text-brand-blue"
               >
-                Visa
+                {t("Visa")}
               </Link>
-              <ChevronRight aria-hidden="true" className="size-4" />
+              <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
               <span className="text-brand-blue dark:text-brand-sand">
-                {destination.name} Visa
+                {isArabic ? `تأشيرة ${destination.name}` : `${destination.name} Visa`}
               </span>
             </nav>
             <div className="max-w-3xl">
@@ -97,8 +100,11 @@ export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
                 {destination.approvalText}
               </div>
               <div className="mt-7 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
-                <HeroMetric label="Processing time" value={destination.processingTime} />
-                <HeroMetric label="Starting from" value={destination.startingFrom} />
+                <HeroMetric label={t("Processing time")} value={destination.processingTime} />
+                <HeroMetric
+                  label={t("Starting from")}
+                  value={<ConvertedPriceText priceText={destination.startingFrom} />}
+                />
               </div>
               <div className="mt-7 inline-flex items-center gap-3 rounded-full bg-brand-navy px-5 py-3 text-sm font-black text-white shadow-lg dark:bg-brand-sand dark:text-brand-navy">
                 <ShieldCheck aria-hidden="true" className="size-5" />
@@ -109,7 +115,7 @@ export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
         </div>
       </section>
 
-      <nav className="sticky top-0 z-30 overflow-x-auto border-y border-border-soft bg-brand-sky/82 backdrop-blur-xl dark:bg-brand-navy/88">
+      <nav className="sticky top-[68px] z-30 overflow-x-auto border-y border-border-soft bg-brand-sky/82 backdrop-blur-xl dark:bg-brand-navy/88">
         <div className="section-shell flex min-w-max gap-2 py-3">
           {detailNav.map((item) => (
             <a
@@ -117,7 +123,7 @@ export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
               href={item.href}
               className="rounded-lg px-4 py-2 text-sm font-black text-brand-navy transition hover:bg-white dark:text-white dark:hover:bg-white/10"
             >
-              {item.label}
+              {t(item.label)}
             </a>
           ))}
         </div>
@@ -129,7 +135,7 @@ export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
             {destination.overview.map((paragraph) => (
               <p
                 key={paragraph}
-                className="text-base font-semibold leading-7 text-foreground-muted"
+                className="text-base font-semibold leading-7 text-muted-foreground"
               >
                 {paragraph}
               </p>
@@ -302,7 +308,7 @@ export function VisaDetailView({ page, destination }: VisaDetailViewProps) {
   );
 }
 
-function HeroMetric({ label, value }: { label: string; value: string }) {
+function HeroMetric({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <p className="text-sm font-semibold text-brand-navy/75 dark:text-white/70">
@@ -326,15 +332,15 @@ function VisaTypeRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-foreground-muted">{label}:</dt>
+      <dt className="text-muted-foreground">{label}:</dt>
       <dd
         className={
           strong
             ? "text-xl font-black text-brand-blue dark:text-brand-sand"
-            : "text-right text-brand-navy dark:text-white"
+            : "text-end text-brand-navy dark:text-white"
         }
       >
-        {value}
+        {strong ? <ConvertedPriceText priceText={value} /> : value}
       </dd>
     </div>
   );

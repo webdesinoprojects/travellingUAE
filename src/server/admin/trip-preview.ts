@@ -124,7 +124,7 @@ export async function getAdminTripPreview(
       ),
     ]);
 
-  const currency = destinationRow.currency ?? trip.currency ?? "SAR";
+  const currency = destinationRow.currency ?? trip.currency ?? "AED";
   const pkg = mapTripPackage(trip, currency, features, bullets, highlights, inclusions, exclusions, terms, gallery, itinerary);
 
   const destination: TripDestination = {

@@ -410,3 +410,28 @@ html:has([data-public-site])::-webkit-scrollbar {
 ::view-transition-new(root) {
   animation-duration: 420ms;
 }
+
+/* ---- Arabic typography & RTL adjustments ------------------------------- */
+html[lang="ar"] {
+  --font-body: var(--font-cairo), var(--font-jost), "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-heading: var(--font-amiri), var(--font-cormorant), Georgia, serif;
+}
+
+/* Connected Arabic script breaks when positive letter-spacing is applied. */
+html[lang="ar"] .lux-eyebrow,
+html[lang="ar"] .lux-display,
+html[lang="ar"] .lux-btn,
+html[lang="ar"] [data-public-site] :is(h1, h2, h3),
+html[lang="ar"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
+html[lang="ar"] .lux-display {
+  line-height: 1.24;
+  text-transform: none;
+}
+
+html[lang="ar"] .lux-eyebrow {
+  font-size: 0.85rem;
+  font-weight: 600;
+}

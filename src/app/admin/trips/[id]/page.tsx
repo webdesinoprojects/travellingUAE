@@ -125,7 +125,7 @@ export default async function TripDetailPage({
     hasFlights: row.has_flights,
     hotelStar: row.hotel_star,
     priceAmount: Number(row.price_amount),
-    currency: row.currency ?? "SAR",
+    currency: row.currency ?? "AED",
     startDate: row.start_date ?? "",
     travelersLabel: row.travelers_label ?? "",
     latitude: row.latitude == null ? null : Number(row.latitude),

@@ -4,6 +4,8 @@ import { Globe2, Mail, Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
@@ -11,6 +13,7 @@ import {
   CONCIERGE_PHONE_DISPLAY,
   conciergeWhatsAppHref,
 } from "@/lib/concierge-contact";
+import { DISPLAY_CURRENCIES } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import type { PublicHeaderCopy, PublicLocale } from "@/types/locale";
 import type { NavItem } from "@/types/travel";
@@ -27,9 +30,11 @@ const LINK_TEXT =
 
 export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const navRef = useRef<HTMLDivElement>(null);
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const [openMobileMenu, setOpenMobileMenu] = useState<string | null>(null);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const isHome = pathname === "/";
@@ -55,12 +60,14 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
       }
 
       setOpenDesktopMenu(null);
+      setLangMenuOpen(false);
     }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpenDesktopMenu(null);
         setOpenMobileMenu(null);
+        setLangMenuOpen(false);
         setDrawerOpen(false);
       }
     }
@@ -109,7 +116,7 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
 
         <nav
           className="hidden min-w-0 flex-1 items-center justify-center gap-6 xl:flex 2xl:gap-8"
-          aria-label="Primary navigation"
+          aria-label={t("Primary navigation")}
         >
           {navItems.map((item) => {
             const menuId = getMenuId(item);
@@ -122,21 +129,29 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
                 isOpen={openDesktopMenu === menuId}
                 menuId={menuId}
                 onClose={() => setOpenDesktopMenu(null)}
-                onToggle={() =>
+                onToggle={() => {
+                  setLangMenuOpen(false);
                   setOpenDesktopMenu((current) =>
                     current === menuId ? null : menuId,
-                  )
-                }
+                  );
+                }}
               />
             );
           })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <CurrencySelector className="hidden sm:inline-flex" />
           <LanguageSelector
             currentLocale={currentLocale}
             locales={locales}
             pathname={pathname}
+            isOpen={langMenuOpen}
+            onClose={() => setLangMenuOpen(false)}
+            onToggle={() => {
+              setOpenDesktopMenu(null);
+              setLangMenuOpen((open) => !open);
+            }}
           />
           <div className="shrink-0">
             <ThemeToggle tone="onDark" />
@@ -160,7 +175,7 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
               <Menu aria-hidden="true" className="size-5" />
             )}
             <span className="sr-only">
-              {drawerOpen ? "Close menu" : "Open menu"}
+              {drawerOpen ? t("Close menu") : t("Open menu")}
             </span>
           </button>
         </div>
@@ -171,7 +186,7 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
           id="mobile-drawer"
           className="h-[calc(100dvh-68px)] overflow-y-auto border-t border-white/8 bg-[#0c0b09] px-4 pb-10 pt-4 sm:px-6 xl:hidden"
         >
-          <nav className="grid" aria-label="Mobile navigation">
+          <nav className="grid" aria-label={t("Mobile navigation")}>
             {navItems.map((item) => {
               const menuId = getMenuId(item);
 
@@ -200,16 +215,18 @@ export function Header({ copy, currentLocale, locales, navItems }: HeaderProps) 
           </Link>
 
           <div className="mt-8 grid gap-3 border-t border-white/10 pt-6 text-sm text-[#f3ede2]/75">
-            <p className="lux-eyebrow !text-[#c9a96e]">Direct concierge desk</p>
+            <p className="lux-eyebrow !text-[#c9a96e]">{t("Direct concierge desk")}</p>
             <a href={conciergeWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-[#c9a96e]">
               <Phone aria-hidden="true" className="size-4" />
-              WhatsApp {CONCIERGE_PHONE_DISPLAY}
+              <span>{t("WhatsApp")}</span>{" "}
+              <span dir="ltr">{CONCIERGE_PHONE_DISPLAY}</span>
             </a>
             <a href={`mailto:${CONCIERGE_EMAIL}`} className="flex items-center gap-3 hover:text-[#c9a96e]">
               <Mail aria-hidden="true" className="size-4" />
               {CONCIERGE_EMAIL}
             </a>
-            <div className="mt-2 md:hidden">
+            <div className="mt-2 flex flex-wrap items-center gap-3 md:hidden">
+              <CurrencySelector />
               <MobileLanguageLinks locales={locales} pathname={pathname} currentLocale={currentLocale} />
             </div>
           </div>
@@ -335,39 +352,105 @@ function DownCaret() {
   );
 }
 
+function CurrencySelector({ className }: { className?: string }) {
+  const { currency, setCurrency } = useCurrency();
+
+  return (
+    <div
+      role="group"
+      aria-label="Currency"
+      className={cn(
+        "inline-flex h-9 items-center border border-white/15 bg-transparent",
+        className,
+      )}
+    >
+      {DISPLAY_CURRENCIES.map((code) => {
+        const active = currency === code;
+
+        return (
+          <button
+            key={code}
+            type="button"
+            aria-pressed={active}
+            onClick={() => setCurrency(code)}
+            className={cn(
+              "h-full px-2.5 text-[0.66rem] uppercase tracking-[0.14em] transition",
+              active
+                ? "bg-[#c9a96e] font-medium text-[#0c0b09]"
+                : "text-[#f3ede2]/75 hover:text-[#c9a96e]",
+            )}
+          >
+            {code}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function LanguageSelector({
   currentLocale,
   locales,
   pathname,
+  isOpen,
+  onClose,
+  onToggle,
 }: {
   currentLocale: PublicLocale;
   locales: PublicLocale[];
   pathname: string;
+  isOpen: boolean;
+  onClose: () => void;
+  onToggle: () => void;
 }) {
   if (locales.length < 2) {
     return null;
   }
 
   return (
-    <details className="group relative hidden md:block">
-      <summary className="inline-flex h-9 cursor-pointer list-none items-center gap-1.5 border border-white/15 px-2.5 text-[0.66rem] uppercase tracking-[0.16em] text-[#f3ede2]/85 transition hover:border-[#c9a96e]">
+    <div className="relative hidden md:block">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        onClick={onToggle}
+        className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-white/15 px-2.5 text-[0.66rem] uppercase tracking-[0.16em] text-[#f3ede2]/85 transition hover:border-[#c9a96e]"
+      >
         <Globe2 aria-hidden="true" className="size-3.5" />
-        <span>{currentLocale.code.toUpperCase()}</span>
+        <span>{currentLocale.code === "ar" ? "عربي" : currentLocale.code.toUpperCase()}</span>
         <DownCaret />
-      </summary>
-      <div className="absolute end-0 top-11 z-20 grid min-w-40 border border-white/10 bg-[#0c0b09] py-2 shadow-xl">
-        {locales.map((locale) => (
-          <Link
-            key={locale.code}
-            href={buildLocaleHref(pathname, locale.code)}
-            className="px-4 py-2 text-sm text-[#f3ede2]/85 transition hover:text-[#c9a96e]"
-          >
-            {locale.code.toUpperCase()}
-            <span className="ms-2 text-xs text-[#f3ede2]/50">{locale.name}</span>
-          </Link>
-        ))}
-      </div>
-    </details>
+      </button>
+      {isOpen ? (
+        <div
+          role="menu"
+          className="absolute end-0 top-11 z-20 grid min-w-40 border border-white/10 bg-[#0c0b09] py-2 shadow-xl"
+        >
+          {locales.map((locale) => (
+            <a
+              key={locale.code}
+              role="menuitem"
+              href={buildLocaleHref(pathname, locale.code)}
+              onClick={(event) => {
+                event.preventDefault();
+                onClose();
+                navigateToLocale(locale.code, pathname);
+              }}
+              className={cn(
+                "flex items-center justify-between px-4 py-2 text-sm transition hover:bg-white/[0.04] hover:text-[#c9a96e]",
+                locale.code === currentLocale.code
+                  ? "text-[#c9a96e]"
+                  : "text-[#f3ede2]/85",
+              )}
+            >
+              <span>{locale.code === "ar" ? "العربية" : locale.name}</span>
+              <span className="ms-2 text-xs text-[#f3ede2]/50">
+                {locale.code.toUpperCase()}
+              </span>
+            </a>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -387,9 +470,13 @@ function MobileLanguageLinks({
   return (
     <div className="flex flex-wrap gap-2">
       {locales.map((locale) => (
-        <Link
+        <a
           key={locale.code}
           href={buildLocaleHref(pathname, locale.code)}
+          onClick={(event) => {
+            event.preventDefault();
+            navigateToLocale(locale.code, pathname);
+          }}
           className={cn(
             "border px-3 py-1.5 text-xs uppercase tracking-[0.18em]",
             locale.code === currentLocale.code
@@ -397,11 +484,19 @@ function MobileLanguageLinks({
               : "border-white/15 text-[#f3ede2]/75",
           )}
         >
-          {locale.name}
-        </Link>
+          {locale.code === "ar" ? "العربية" : locale.name}
+        </a>
       ))}
     </div>
   );
+}
+
+function navigateToLocale(localeCode: string, fallbackPathname: string) {
+  const returnTo =
+    typeof window !== "undefined"
+      ? `${window.location.pathname}${window.location.search}`
+      : fallbackPathname;
+  window.location.assign(buildLocaleHref(returnTo, localeCode));
 }
 
 function isActivePath(pathname: string, item: NavItem) {

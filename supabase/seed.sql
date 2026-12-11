@@ -80,7 +80,7 @@ values (
   'Armenia',
   'Yerevan',
   'Trips in Armenia',
-  'SAR',
+  'AED',
   '2026-05-27',
   '00000000-0000-4000-8000-000000000103',
   'Yerevan',
@@ -150,7 +150,7 @@ values (
   true,
   4,
   2327,
-  'SAR',
+  'AED',
   '2026-05-27',
   '2 adults',
   '00000000-0000-4000-8000-000000000103',
@@ -259,11 +259,11 @@ insert into public.trip_flight_options (
   status
 )
 values
-  ('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'flydubai', 'FZ', null, 'FZ717', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 08:05:00+04', '2026-05-27 13:20:00+04', 315, 0, '{}', 'Economy', 'M', 'adult: 30 kg', 0, 'SAR', true, 'available'),
-  ('00000000-0000-4000-8000-000000000602', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'Middle East Airlines', 'ME', null, 'ME429', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 08:05:00+04', '2026-05-28 09:10:00+04', 720, 1, array['BEY'], 'Economy', 'L', 'adult: 1 checked bag', 984, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000603', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'EgyptAir', 'MS', null, 'MS913', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 16:20:00+04', '2026-05-28 07:15:00+04', 895, 2, array['CAI','SSH'], 'Economy', 'K', 'adult: 30 kg', 3820, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000604', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'Emirates', 'EK', null, 'EK2268', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 08:05:00+04', '2026-05-27 13:20:00+04', 315, 0, '{}', 'Economy', 'B', 'adult: 30 kg', 1762, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000605', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000507', '00000000-0000-4000-8000-000000000201', 'flydubai', 'FZ', null, 'FZ718', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', 'DXB', 'Dubai (DXB-Dubai Intl.)', '2026-05-29 12:25:00+04', '2026-05-29 17:55:00+04', 330, 0, '{}', 'Economy', 'O', 'adult: 30 kg', 0, 'SAR', true, 'available')
+  ('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'flydubai', 'FZ', null, 'FZ717', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 08:05:00+04', '2026-05-27 13:20:00+04', 315, 0, '{}', 'Economy', 'M', 'adult: 30 kg', 0, 'AED', true, 'available'),
+  ('00000000-0000-4000-8000-000000000602', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'Middle East Airlines', 'ME', null, 'ME429', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 08:05:00+04', '2026-05-28 09:10:00+04', 720, 1, array['BEY'], 'Economy', 'L', 'adult: 1 checked bag', 984, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000603', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'EgyptAir', 'MS', null, 'MS913', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 16:20:00+04', '2026-05-28 07:15:00+04', 895, 2, array['CAI','SSH'], 'Economy', 'K', 'adult: 30 kg', 3820, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000604', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 'Emirates', 'EK', null, 'EK2268', 'DXB', 'Dubai (DXB-Dubai Intl.)', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', '2026-05-27 08:05:00+04', '2026-05-27 13:20:00+04', 315, 0, '{}', 'Economy', 'B', 'adult: 30 kg', 1762, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000605', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000507', '00000000-0000-4000-8000-000000000201', 'flydubai', 'FZ', null, 'FZ718', 'EVN', 'Yerevan (EVN-Zvartnots Intl.)', 'DXB', 'Dubai (DXB-Dubai Intl.)', '2026-05-29 12:25:00+04', '2026-05-29 17:55:00+04', 330, 0, '{}', 'Economy', 'O', 'adult: 30 kg', 0, 'AED', true, 'available')
 on conflict (id) do update
 set airline_name = excluded.airline_name,
     airline_code = excluded.airline_code,
@@ -304,10 +304,10 @@ insert into public.trip_hotel_options (
   status
 )
 values
-  ('00000000-0000-4000-8000-000000000701', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Boulevard Hotel', '37 Pavstos Buzand, Yerevan', 4, 'Deluxe Double room with balcony', 'Breakfast included', 0, 2, 2, 40.1816, 44.5107, 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=82', 8.6, array['Breakfast','Central location','Non-smoking'], 0, 'SAR', true, 'available'),
-  ('00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Royal Plaza by Stellar Hotels', '9 Martiros Saryan Street, Yerevan', 4, 'Economy Double or Twin Room', 'Room only', 0, 2, 2, 40.1855, 44.5066, 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=82', 8.2, array['Restaurant','WiFi','City center'], 183, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000703', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Opera Suite Hotel', 'Baghramyan 1st Lane, Yerevan', 4, 'Executive Suite King', 'Breakfast included', 0, 2, 2, 40.1901, 44.5159, 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=82', 8.8, array['Suite','Breakfast','Fitness'], 195, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000704', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Republica Hotel Yerevan', '7/1 Amiryan Street, Yerevan', 4, 'Comfort Double Room', 'Breakfast included', 0, 2, 2, 40.1799, 44.5102, 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=82', 9.0, array['Breakfast','WiFi','Family rooms'], 245, 'SAR', false, 'available')
+  ('00000000-0000-4000-8000-000000000701', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Boulevard Hotel', '37 Pavstos Buzand, Yerevan', 4, 'Deluxe Double room with balcony', 'Breakfast included', 0, 2, 2, 40.1816, 44.5107, 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=82', 8.6, array['Breakfast','Central location','Non-smoking'], 0, 'AED', true, 'available'),
+  ('00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Royal Plaza by Stellar Hotels', '9 Martiros Saryan Street, Yerevan', 4, 'Economy Double or Twin Room', 'Room only', 0, 2, 2, 40.1855, 44.5066, 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=82', 8.2, array['Restaurant','WiFi','City center'], 183, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000703', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Opera Suite Hotel', 'Baghramyan 1st Lane, Yerevan', 4, 'Executive Suite King', 'Breakfast included', 0, 2, 2, 40.1901, 44.5159, 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=82', 8.8, array['Suite','Breakfast','Fitness'], 195, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000704', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000202', 'Republica Hotel Yerevan', '7/1 Amiryan Street, Yerevan', 4, 'Comfort Double Room', 'Breakfast included', 0, 2, 2, 40.1799, 44.5102, 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=82', 9.0, array['Breakfast','WiFi','Family rooms'], 245, 'AED', false, 'available')
 on conflict (id) do update
 set hotel_name = excluded.hotel_name,
     address = excluded.address,
@@ -341,10 +341,10 @@ insert into public.trip_transfer_options (
   status
 )
 values
-  ('00000000-0000-4000-8000-000000000801', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000502', '00000000-0000-4000-8000-000000000203', 'Car (1-3)', 'Yerevan Airport', 'Yerevan Hotel', 'car', 'https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=700&q=82', 2, 1, 3, 30, 0, 'SAR', true, 'available'),
-  ('00000000-0000-4000-8000-000000000802', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000502', '00000000-0000-4000-8000-000000000203', 'Mini Van (4-7)', 'Yerevan Airport', 'Yerevan Hotel', 'mini-van', 'https://images.unsplash.com/photo-1549924231-f129b911e442?auto=format&fit=crop&w=700&q=82', 4, 4, 7, 30, 55, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000803', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000506', '00000000-0000-4000-8000-000000000203', 'Car (1-3)', 'Yerevan Hotel', 'Yerevan Airport', 'car', 'https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=700&q=82', 2, 1, 3, 30, 0, 'SAR', true, 'available'),
-  ('00000000-0000-4000-8000-000000000804', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000506', '00000000-0000-4000-8000-000000000203', 'Mini Van (4-7)', 'Yerevan Hotel', 'Yerevan Airport', 'mini-van', 'https://images.unsplash.com/photo-1549924231-f129b911e442?auto=format&fit=crop&w=700&q=82', 4, 4, 7, 30, 55, 'SAR', false, 'available')
+  ('00000000-0000-4000-8000-000000000801', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000502', '00000000-0000-4000-8000-000000000203', 'Car (1-3)', 'Yerevan Airport', 'Yerevan Hotel', 'car', 'https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=700&q=82', 2, 1, 3, 30, 0, 'AED', true, 'available'),
+  ('00000000-0000-4000-8000-000000000802', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000502', '00000000-0000-4000-8000-000000000203', 'Mini Van (4-7)', 'Yerevan Airport', 'Yerevan Hotel', 'mini-van', 'https://images.unsplash.com/photo-1549924231-f129b911e442?auto=format&fit=crop&w=700&q=82', 4, 4, 7, 30, 55, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000803', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000506', '00000000-0000-4000-8000-000000000203', 'Car (1-3)', 'Yerevan Hotel', 'Yerevan Airport', 'car', 'https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=700&q=82', 2, 1, 3, 30, 0, 'AED', true, 'available'),
+  ('00000000-0000-4000-8000-000000000804', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000506', '00000000-0000-4000-8000-000000000203', 'Mini Van (4-7)', 'Yerevan Hotel', 'Yerevan Airport', 'mini-van', 'https://images.unsplash.com/photo-1549924231-f129b911e442?auto=format&fit=crop&w=700&q=82', 4, 4, 7, 30, 55, 'AED', false, 'available')
 on conflict (id) do update
 set title = excluded.title,
     pickup_label = excluded.pickup_label,
@@ -380,10 +380,10 @@ insert into public.trip_activity_options (
   status
 )
 values
-  ('00000000-0000-4000-8000-000000000901', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000504', '00000000-0000-4000-8000-000000000204', 'Private Yerevan City Tour: Erebuni, Matenadaran & Tsitsernakaberd Museums', 'Explore the highlights of Yerevan on a half-day city tour.', 'Half Day Tour', 0, 300, true, 'Yerevan', 40.1872, 44.5152, 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=82', 355, 'SAR', true, 'available'),
-  ('00000000-0000-4000-8000-000000000902', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000504', '00000000-0000-4000-8000-000000000204', 'Food and Heritage Evening Walk', 'A relaxed guided walk with local snacks and cultural stops.', 'Evening Tour', 0, 180, true, 'Yerevan', 40.1811, 44.5136, 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=82', 240, 'SAR', false, 'available'),
-  ('00000000-0000-4000-8000-000000000903', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000505', '00000000-0000-4000-8000-000000000204', 'Private Half Day Echmiadzin Cathedral, Hripsime & Zvartnots Temple from Yerevan', 'Explore UNESCO listed religious landmarks around Yerevan.', 'Day Trips & Excursions', 1, 420, true, 'Yerevan', 40.1596, 44.2919, 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=82', 385, 'SAR', true, 'available'),
-  ('00000000-0000-4000-8000-000000000904', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000505', '00000000-0000-4000-8000-000000000204', 'Day Trip to Garni, Geghard and Lake Sevan', 'Discover Armenia cultural and natural highlights in one full-day tour.', 'Day Trips & Excursions', 1, 540, true, 'Lake Sevan', 40.5475, 44.9618, 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=82', 420, 'SAR', false, 'available')
+  ('00000000-0000-4000-8000-000000000901', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000504', '00000000-0000-4000-8000-000000000204', 'Private Yerevan City Tour: Erebuni, Matenadaran & Tsitsernakaberd Museums', 'Explore the highlights of Yerevan on a half-day city tour.', 'Half Day Tour', 0, 300, true, 'Yerevan', 40.1872, 44.5152, 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=82', 355, 'AED', true, 'available'),
+  ('00000000-0000-4000-8000-000000000902', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000504', '00000000-0000-4000-8000-000000000204', 'Food and Heritage Evening Walk', 'A relaxed guided walk with local snacks and cultural stops.', 'Evening Tour', 0, 180, true, 'Yerevan', 40.1811, 44.5136, 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=82', 240, 'AED', false, 'available'),
+  ('00000000-0000-4000-8000-000000000903', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000505', '00000000-0000-4000-8000-000000000204', 'Private Half Day Echmiadzin Cathedral, Hripsime & Zvartnots Temple from Yerevan', 'Explore UNESCO listed religious landmarks around Yerevan.', 'Day Trips & Excursions', 1, 420, true, 'Yerevan', 40.1596, 44.2919, 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=82', 385, 'AED', true, 'available'),
+  ('00000000-0000-4000-8000-000000000904', '00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000505', '00000000-0000-4000-8000-000000000204', 'Day Trip to Garni, Geghard and Lake Sevan', 'Discover Armenia cultural and natural highlights in one full-day tour.', 'Day Trips & Excursions', 1, 540, true, 'Lake Sevan', 40.5475, 44.9618, 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=82', 420, 'AED', false, 'available')
 on conflict (id) do update
 set title = excluded.title,
     description = excluded.description,
@@ -677,7 +677,7 @@ values
   ('00000000-0000-4000-8000-000000001321', '00000000-0000-4000-8000-000000001302', 'Kathmandu & Peaks', 'Nepal route', 'Starts INR 14,444', '4 Nights / 5 Days', 'View Route', '/trips', '00000000-0000-4000-8000-000000000110', 'published', 10, '{"size":"featured"}'::jsonb),
   ('00000000-0000-4000-8000-000000001322', '00000000-0000-4000-8000-000000001302', 'Vietnam Coastline', 'Vietnam route', 'Starts INR 33,899', '3 Nights / 4 Days', 'View Route', '/trips', '00000000-0000-4000-8000-000000000111', 'published', 20, '{"size":"small"}'::jsonb),
   ('00000000-0000-4000-8000-000000001323', '00000000-0000-4000-8000-000000001302', 'Malaysia City Break', 'Malaysia route', 'Starts INR 27,666', '3 Nights / 4 Days', 'View Route', '/trips', '00000000-0000-4000-8000-000000000112', 'published', 30, '{"size":"small"}'::jsonb),
-  ('00000000-0000-4000-8000-000000001324', '00000000-0000-4000-8000-000000001302', 'Turkey Eid Route', 'Turkey route', 'Starts SAR 2,999', '3 Nights / 4 Days', 'View Route', '/trips/turkey', '00000000-0000-4000-8000-000000000113', 'published', 40, '{"size":"wide"}'::jsonb)
+  ('00000000-0000-4000-8000-000000001324', '00000000-0000-4000-8000-000000001302', 'Turkey Eid Route', 'Turkey route', 'Starts AED 2,999', '3 Nights / 4 Days', 'View Route', '/trips/turkey', '00000000-0000-4000-8000-000000000113', 'published', 40, '{"size":"wide"}'::jsonb)
 on conflict (id) do update
 set collection_id = excluded.collection_id,
     title = excluded.title,

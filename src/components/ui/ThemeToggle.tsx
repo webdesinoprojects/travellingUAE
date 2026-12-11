@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useRef, useSyncExternalStore } from "react";
 
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 type Theme = "light" | "dark";
@@ -48,6 +49,7 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle({ tone = "default" }: { tone?: "default" | "onDark" }) {
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
+  const { t } = useI18n();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   function toggleTheme() {
@@ -97,7 +99,7 @@ export function ThemeToggle({ tone = "default" }: { tone?: "default" | "onDark" 
     <button
       ref={buttonRef}
       type="button"
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      aria-label={t(`Switch to ${theme === "dark" ? "light" : "dark"} mode`)}
       onClick={toggleTheme}
       className={
         tone === "onDark"

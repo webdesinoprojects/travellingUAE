@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
+import { ConvertedAmount, ConvertedPriceText } from "@/components/ui/ConvertedPrice";
 import {
   BookPackageButton,
   type PackageBookingMode,
@@ -487,13 +488,17 @@ export function TripItineraryPlanner({
               Starting package
             </p>
             <p className="mt-1 text-2xl font-black text-brand-navy dark:text-white">
-              {basePrice}
+              <ConvertedPriceText priceText={basePrice} />
             </p>
             <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-brand-blue/70 dark:text-brand-sand">
               Selected changes
             </p>
             <p className="mt-1 text-2xl font-black text-brand-blue dark:text-brand-sand">
-              {totalDelta.label}
+              <ConvertedAmount
+                amount={Math.abs(totalDelta.amount)}
+                sourceCurrency={totalDelta.currency}
+                prefix={totalDelta.amount >= 0 ? "+" : "-"}
+              />
             </p>
           </div>
 

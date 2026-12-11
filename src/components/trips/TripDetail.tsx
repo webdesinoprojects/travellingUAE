@@ -23,6 +23,9 @@ import {
 } from "@/components/trips/BookPackageButton";
 import { TripGallery } from "@/components/trips/TripGallery";
 import { TripItineraryPlanner } from "@/components/trips/TripItineraryPlanner";
+import { ConvertedAmount, ConvertedPriceText } from "@/components/ui/ConvertedPrice";
+import { tr, trDynamic } from "@/lib/i18n";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 import type { TripItineraryDTO } from "@/types/itinerary";
 import type { TripDestination, TripGalleryImage, TripPackage } from "@/types/travel";
 
@@ -35,13 +38,15 @@ type TripDetailProps = {
   enquiryHref?: string;
 };
 
-export function TripDetail({
+export async function TripDetail({
   destination,
   pkg,
   itinerary,
   bookingMode,
   enquiryHref,
 }: TripDetailProps) {
+  const locale = await getCurrentPublicLocale();
+  const t = (text: string) => tr(locale.code, text);
   const hasBuilder = Boolean(itinerary?.segments.length);
   const fallbackItinerary = getDetailItineraryDays(pkg);
   const recommended = destination.packages
@@ -78,7 +83,7 @@ export function TripDetail({
 
             <section className="mt-9">
               <h2 className="text-3xl font-extrabold tracking-tight">
-                Trip Overview
+                {t("Trip Overview")}
               </h2>
               <div className="mt-5 grid gap-4 text-base leading-7 text-brand-navy/72 dark:text-white/72">
                 <p>
@@ -114,6 +119,8 @@ export function TripDetail({
           <BookingCard
             pkg={pkg}
             destinationSlug={destination.slug}
+            currency={destination.currency}
+            localeCode={locale.code}
             bookingMode={bookingMode}
             enquiryHref={enquiryHref}
             hasBuilder={hasBuilder}
@@ -358,53 +365,67 @@ function ItinerarySection({
 function BookingCard({
   pkg,
   destinationSlug,
+  currency,
+  localeCode,
   bookingMode,
   enquiryHref,
   hasBuilder,
 }: {
   pkg: TripPackage;
   destinationSlug: string;
+  currency: string;
+  localeCode: string;
   bookingMode?: PackageBookingMode;
   enquiryHref?: string;
   hasBuilder: boolean;
 }) {
-  const oldPrice = `SAR${Math.round(pkg.priceAmount * 1.18).toLocaleString("en-US")}`;
+  const t = (text: string) => tr(localeCode, text);
+  const oldAmount = Math.round(pkg.priceAmount * 1.18);
 
   return (
     <aside className="lg:sticky lg:top-28 lg:self-start">
       <div className="modern-card overflow-hidden rounded-lg bg-surface">
         <div className="flex items-start justify-between gap-4 border-b border-border-soft p-5">
           <div>
-            <p className="text-2xl font-extrabold">{pkg.durationLabel}</p>
+            <p className="text-2xl font-extrabold">{trDynamic(localeCode, pkg.durationLabel)}</p>
             <p className="mt-1 text-sm font-semibold text-brand-navy/70 dark:text-white/70">
               {pkg.city}
             </p>
           </div>
           <span className="rounded bg-brand-navy px-3 py-2 text-center text-[10px] font-black uppercase leading-none text-white dark:bg-brand-sand dark:text-brand-navy">
-            Top
-            <br />
-            Seller
+            {localeCode === "ar" ? "الأكثر طلباً" : (
+              <>
+                Top
+                <br />
+                Seller
+              </>
+            )}
           </span>
         </div>
         <div className="p-5">
           <div className="flex items-end gap-3">
-            <p className="text-5xl font-black tracking-tight text-brand-navy dark:text-white">
-              {pkg.price}
+            <p className="text-4xl font-black tracking-tight text-brand-navy dark:text-white sm:text-5xl">
+              <ConvertedPriceText priceText={pkg.price} />
             </p>
-            <p className="pb-2 text-xs font-bold uppercase text-brand-navy/50 dark:text-white/50">
-              <span className="mr-1">USD</span>
-              <span className="line-through">{oldPrice}</span>
-            </p>
+            {oldAmount > 0 ? (
+              <p className="pb-2 text-xs font-bold uppercase text-brand-navy/50 dark:text-white/50">
+                <span className="line-through">
+                  <ConvertedAmount amount={oldAmount} sourceCurrency={currency} />
+                </span>
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-5 grid gap-2 text-sm font-semibold text-brand-navy/75 dark:text-white/75">
             <p className="flex items-center gap-2">
               <CalendarDays aria-hidden="true" className="size-4" />
-              Valid on <strong className="text-brand-navy dark:text-white">{pkg.startDate}</strong>
+              {localeCode === "ar" ? "صالح في" : "Valid on"}{" "}
+              <strong className="text-brand-navy dark:text-white">{pkg.startDate}</strong>
             </p>
             <p className="flex items-center gap-2">
               <WalletCards aria-hidden="true" className="size-4" />
-              Trip Code: <strong className="text-brand-navy dark:text-white">{tripCode(pkg)}</strong>
+              {localeCode === "ar" ? "رمز الرحلة:" : "Trip Code:"}{" "}
+              <strong className="text-brand-navy dark:text-white">{tripCode(pkg)}</strong>
             </p>
             <p className="flex items-center gap-2">
               {Array.from({ length: 5 }).map((_, index) => (
@@ -414,14 +435,14 @@ function BookingCard({
                   className="size-4 fill-brand-navy text-brand-navy dark:fill-brand-sand dark:text-brand-sand"
                 />
               ))}
-              <span className="text-xs">(316 reviews)</span>
+              <span className="text-xs">{localeCode === "ar" ? "(316 تقييماً)" : "(316 reviews)"}</span>
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-3 rounded-lg border border-border-soft">
-            <BookingFeature icon={Plane} label="Flight" value={pkg.hasFlights ? "Included" : "Optional"} />
-            <BookingFeature icon={Hotel} label="Hotels" value="Comfort stay" />
-            <BookingFeature icon={Route} label="Tours" value="Expert guide" />
+            <BookingFeature icon={Plane} label={t("Flight")} value={pkg.hasFlights ? (localeCode === "ar" ? "مشمول" : "Included") : (localeCode === "ar" ? "اختياري" : "Optional")} />
+            <BookingFeature icon={Hotel} label={t("Hotels")} value={localeCode === "ar" ? "إقامة مريحة" : "Comfort stay"} />
+            <BookingFeature icon={Route} label={localeCode === "ar" ? "الجولات" : "Tours"} value={localeCode === "ar" ? "مرشد خبير" : "Expert guide"} />
           </div>
 
           <div className="mt-5 grid gap-3">
@@ -431,7 +452,7 @@ function BookingCard({
                 destinationSlug={destinationSlug}
                 tripSlug={pkg.slug}
                 enquiryHref={enquiryHref}
-                label={bookingMode === "checkout" ? "Book this package" : "Enquire about this package"}
+                label={bookingMode === "checkout" ? t("Book this package") : (localeCode === "ar" ? "استفسر عن هذه الباقة" : "Enquire about this package")}
               />
             ) : null}
             {/* Only offer customising when the option builder is on the page. */}
@@ -440,7 +461,7 @@ function BookingCard({
                 href="#trip-builder"
                 className="flex h-12 items-center justify-center rounded-lg border border-border-soft text-sm font-extrabold text-brand-navy transition hover:border-brand-blue dark:text-white"
               >
-                Customize Trip
+                {localeCode === "ar" ? "خصص رحلتك" : "Customize Trip"}
               </a>
             ) : null}
           </div>

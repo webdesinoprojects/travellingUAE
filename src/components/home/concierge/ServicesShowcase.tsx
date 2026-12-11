@@ -4,12 +4,14 @@ import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { conciergeWhatsAppHref } from "@/lib/concierge-contact";
 import { cn } from "@/lib/utils";
 import { SERVICE_CATEGORIES, SERVICES, type ServiceCategory } from "./content";
 import { SectionIntro } from "./SectionIntro";
 
 export function ServicesShowcase() {
+  const { t } = useI18n();
   const [category, setCategory] = useState<"all" | ServiceCategory>("all");
   const visible =
     category === "all"
@@ -21,15 +23,17 @@ export function ServicesShowcase() {
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionIntro
-            eyebrow="Our services · Concierge portfolio"
-            title="Curated travel, hospitality & lifestyle."
-            lead="Book hotels, holidays and eSIMs online in minutes. For everything else, tell us what you need and our team arranges it."
+            eyebrow={t("Our services · Concierge portfolio")}
+            title={t("Curated travel, hospitality & lifestyle.")}
+            lead={t(
+              "Book hotels, holidays and eSIMs online in minutes. For everything else, tell us what you need and our team arranges it.",
+            )}
           />
         </div>
 
         <div
           role="group"
-          aria-label="Filter services"
+          aria-label={t("Filter services")}
           className="no-scrollbar -mx-4 mt-10 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
         >
           {SERVICE_CATEGORIES.map((item) => {
@@ -48,7 +52,7 @@ export function ServicesShowcase() {
                     : "border-white/15 text-[#f3ede2]/75 hover:border-[#c9a96e] hover:text-[#c9a96e]",
                 )}
               >
-                {item.label}
+                {t(item.label)}
               </button>
             );
           })}
@@ -72,19 +76,19 @@ export function ServicesShowcase() {
                 </Link>
                 <div className="flex flex-1 flex-col px-6 pb-6 pt-3 sm:px-7 sm:pb-7">
                   <p className="text-[0.65rem] uppercase tracking-[0.24em] text-[#c9a96e]">
-                    {String(number).padStart(2, "0")} · {service.tag}
+                    {String(number).padStart(2, "0")} · {t(service.tag)}
                   </p>
                   <h3 className="mt-3 font-serif text-[1.7rem] leading-tight text-[#f3ede2]">
                     <Link href={service.href} className="transition hover:text-[#c9a96e]">
-                      {service.title}
+                      {t(service.title)}
                     </Link>
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-[#f3ede2]/65">{service.description}</p>
+                  <p className="mt-3 text-sm leading-7 text-[#f3ede2]/65">{t(service.description)}</p>
                   <ul className="mb-7 mt-4 grid gap-2 text-sm text-[#f3ede2]/75">
                     {service.points.map((point) => (
                       <li key={point} className="flex gap-2.5">
                         <Check aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-[#c9a96e]" />
-                        {point}
+                        {t(point)}
                       </li>
                     ))}
                   </ul>
@@ -93,7 +97,7 @@ export function ServicesShowcase() {
                       href={service.href}
                       className="inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.2em] text-[#c9a96e] transition hover:text-[#f3ede2]"
                     >
-                      {service.cta}
+                      {t(service.cta)}
                       <ArrowRight aria-hidden="true" className="size-3.5 rtl:rotate-180" />
                     </Link>
                     <a
@@ -103,7 +107,7 @@ export function ServicesShowcase() {
                       className="inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.2em] text-[#f3ede2]/55 transition hover:text-[#f3ede2]"
                     >
                       <MessageCircle aria-hidden="true" className="size-3.5" />
-                      WhatsApp
+                      {t("WhatsApp")}
                     </a>
                   </div>
                 </div>

@@ -19,6 +19,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { useI18n } from "@/components/providers/LocaleProvider";
+import { ConvertedPriceText } from "@/components/ui/ConvertedPrice";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -765,6 +767,7 @@ function TripResultCard({
   priority: boolean;
   onOpen: () => void;
 }) {
+  const { t, td, isArabic } = useI18n();
   return (
     <article className="modern-card group overflow-hidden rounded-lg bg-surface transition hover:-translate-y-0.5">
       <div className="relative aspect-[4/3] overflow-hidden rounded-t-lg bg-surface-muted">
@@ -805,17 +808,17 @@ function TripResultCard({
             </p>
           </div>
           <span className="shrink-0 rounded-lg bg-surface-muted px-2.5 py-1.5 text-xs font-black text-brand-blue dark:bg-white/[0.08] dark:text-brand-sand">
-            {pkg.durationLabel}
+            {td(pkg.durationLabel)}
           </span>
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           <CardInclusion
             icon={Plane}
-            label={pkg.hasFlights ? "Flights" : "No flight"}
+            label={pkg.hasFlights ? t("Flights") : (isArabic ? "بدون طيران" : "No flight")}
           />
-          <CardInclusion icon={Hotel} label={`${pkg.hotelStar}-star`} />
-          <CardInclusion icon={Route} label="Tours" />
+          <CardInclusion icon={Hotel} label={isArabic ? `${pkg.hotelStar} نجوم` : `${pkg.hotelStar}-star`} />
+          <CardInclusion icon={Route} label={isArabic ? "جولات" : "Tours"} />
         </div>
 
         <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-brand-navy/68 dark:text-white/68">
@@ -824,7 +827,7 @@ function TripResultCard({
 
         <div className="mt-4 flex items-center gap-2 text-xs font-extrabold text-brand-green dark:text-brand-sand">
           <ShieldCheck aria-hidden="true" className="size-4" />
-          Verified agent
+          {isArabic ? "وكيل معتمد" : "Verified agent"}
         </div>
 
         <div className="mt-5 flex items-end justify-between gap-3 border-t border-border-soft pt-4">
@@ -833,15 +836,15 @@ function TripResultCard({
             onClick={onOpen}
             className="inline-flex h-11 items-center rounded-lg bg-brand-blue px-4 text-sm font-extrabold text-white transition hover:bg-brand-blue-strong dark:bg-brand-sand dark:text-brand-navy"
           >
-            Explore Trip
-            <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+            {isArabic ? "استكشف الرحلة" : "Explore Trip"}
+            <ArrowRight aria-hidden="true" className="ms-2 size-4 rtl:rotate-180" />
           </button>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-navy/50 dark:text-white/50">
-              From
+              {t("From")}
             </p>
             <p className="text-xl font-black text-brand-blue dark:text-brand-sand">
-              {pkg.price}
+              <ConvertedPriceText priceText={pkg.price} />
             </p>
           </div>
         </div>

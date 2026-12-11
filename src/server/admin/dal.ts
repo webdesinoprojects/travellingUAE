@@ -425,7 +425,7 @@ function mapPackageCard(row: DbTripCard): AdminPackageCard {
   return {
     title: row.title,
     destination: row.destination_name,
-    price: formatMoney(row.price_amount, row.currency ?? "SAR"),
+    price: formatMoney(row.price_amount, row.currency ?? "AED"),
     duration,
     status: "published",
     image: row.card_image_url ?? FALLBACK_IMAGE,
@@ -833,7 +833,7 @@ async function getTripsResource(
     title: row.title,
     destination: row.destinations?.name ?? "—",
     duration: row.duration_label ?? `${row.duration_days} days`,
-    price: formatMoney(row.price_amount, row.currency ?? "SAR"),
+    price: formatMoney(row.price_amount, row.currency ?? "AED"),
     status: row.status,
   }));
 

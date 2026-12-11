@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import {
   type HajjUmrahFieldErrors,
   validateHajjUmrahFields,
@@ -51,6 +52,7 @@ export function HajjUmrahEnquiryForm({
   intro?: string;
   title?: string;
 }) {
+  const { t, isArabic } = useI18n();
   const [form, setForm] = useState<FormState>(initialForm);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
     "idle",
@@ -155,7 +157,7 @@ export function HajjUmrahEnquiryForm({
       <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5">
         <Field
           inputId="hajj-name"
-          label="Name"
+          label={t("Name")}
           required
           error={errors.fullName}
           icon={<User aria-hidden="true" />}
@@ -166,7 +168,7 @@ export function HajjUmrahEnquiryForm({
             value={form.fullName}
             onChange={(event) => updateField("fullName", event.target.value)}
             className={inputClassName}
-            placeholder="Enter your name"
+            placeholder={isArabic ? "أدخل اسمك" : "Enter your name"}
             autoComplete="name"
             minLength={2}
             maxLength={120}
@@ -176,7 +178,7 @@ export function HajjUmrahEnquiryForm({
 
         <Field
           inputId="hajj-phone"
-          label="Phone"
+          label={t("Phone")}
           required
           error={errors.phoneCode ?? errors.phoneNumber}
           icon={<Phone aria-hidden="true" />}

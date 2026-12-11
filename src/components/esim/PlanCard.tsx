@@ -3,6 +3,8 @@
 import { ArrowRight, BadgeCheck, CalendarDays, Info, Wifi } from "lucide-react";
 import Link from "next/link";
 
+import { useI18n } from "@/components/providers/LocaleProvider";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
 import { extractPlanFeatures } from "@/server/providers/airhub/plan-display";
 import type { AirhubPublicPlan } from "@/server/providers/airhub/contracts";
 
@@ -15,13 +17,9 @@ export function PlanCard({
   countryCode: string;
   onViewDetails: (plan: AirhubPublicPlan) => void;
 }) {
+  const { t } = useI18n();
   const features = extractPlanFeatures(plan);
-  const price =
-    plan.price != null && plan.currency
-      ? `${plan.currency.toUpperCase()} ${plan.price.toLocaleString("en", {
-          maximumFractionDigits: 2,
-        })}`
-      : "Price unavailable";
+  const hasPrice = plan.price != null && Boolean(plan.currency);
 
   return (
     <article className="flex min-h-full flex-col rounded-lg border border-border-soft bg-surface p-5 shadow-sm">
@@ -34,7 +32,7 @@ export function PlanCard({
         </div>
         {features.includesCalls ? (
           <span className="shrink-0 rounded-md bg-brand-sky px-2.5 py-1 text-xs font-black text-brand-navy">
-            Calls
+            {t("Calls")}
           </span>
         ) : null}
       </div>
@@ -63,9 +61,15 @@ export function PlanCard({
       <div className="mt-auto grid gap-3 pt-6">
         <div>
           <span className="block text-xs font-bold uppercase text-brand-navy/50 dark:text-white/50">
-            From
+            {t("From")}
           </span>
-          <span className="text-2xl font-black">{price}</span>
+          <span className="text-2xl font-black">
+            {hasPrice ? (
+              <ConvertedAmount amount={plan.price!} sourceCurrency={plan.currency} />
+            ) : (
+              t("Unavailable")
+            )}
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -74,15 +78,15 @@ export function PlanCard({
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-soft bg-white px-3 text-sm font-extrabold text-brand-navy transition hover:bg-[#fffaf2] dark:bg-white/10 dark:text-white dark:hover:bg-white/[0.14]"
           >
             <Info className="size-4 shrink-0" aria-hidden="true" />
-            Details
+            {t("Details")}
           </button>
           <Link
             href={`/esim/checkout?countryCode=${encodeURIComponent(countryCode)}&planCode=${encodeURIComponent(plan.planCode)}`}
-            aria-disabled={!plan.price || !plan.currency}
+            aria-disabled={!hasPrice}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-brand-blue px-3 text-sm font-extrabold text-white transition hover:bg-brand-navy aria-disabled:pointer-events-none aria-disabled:opacity-50"
           >
-            Select
-            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            {t("Select")}
+            <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
       </div>

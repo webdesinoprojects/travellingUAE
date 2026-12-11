@@ -12,6 +12,7 @@ import {
   buildPaginationSummary,
   PaginationControls,
 } from "@/components/esim/PaginationControls";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { rankEsimCountriesForSearch } from "@/lib/esim-country-identity";
 import type { AirhubPublicCountry } from "@/server/providers/airhub/contracts";
 
@@ -22,6 +23,7 @@ export function CountryPicker({
 }: {
   countries: AirhubPublicCountry[];
 }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const filteredCountries = useMemo(() => {
@@ -44,7 +46,7 @@ export function CountryPicker({
     <section className="mx-auto w-full max-w-[1080px] px-4 py-8 sm:px-6">
       <div className="rounded-lg border border-border-soft bg-surface p-4 shadow-sm sm:p-6">
         <label className="text-xs font-black uppercase text-brand-blue">
-          Destination
+          {t("Destination")}
         </label>
         <div className="mt-3 flex min-h-12 items-center gap-3 rounded-lg border border-border-soft bg-white px-4 dark:bg-surface-muted">
           <Search className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
@@ -54,7 +56,7 @@ export function CountryPicker({
               setQuery(event.target.value);
               setPage(1);
             }}
-            placeholder="Search country"
+            placeholder={t("Search country")}
             className="min-w-0 flex-1 bg-transparent text-base font-bold text-brand-navy outline-none placeholder:text-brand-navy/45 dark:text-white dark:placeholder:text-white/45"
           />
         </div>
@@ -89,7 +91,7 @@ export function CountryPicker({
           <div className="mt-5 rounded-lg border border-dashed border-border-soft p-8 text-center">
             <Globe2 className="mx-auto size-8 text-brand-blue" aria-hidden="true" />
             <p className="mt-3 text-sm font-bold text-brand-navy/65 dark:text-white/65">
-              No eSIM countries are synced yet.
+              {t("No eSIM countries are synced yet.")}
             </p>
           </div>
         )}

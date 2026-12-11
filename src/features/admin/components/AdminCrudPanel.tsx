@@ -240,7 +240,7 @@ function buildDemoPayload(resource: string, action: "create" | "update") {
       country: "United Arab Emirates",
       city: "Dubai",
       resultTitle: `Trips in Demo Destination ${suffix}`,
-      currency: "SAR",
+      currency: "AED",
       status: "draft",
     };
   }
@@ -256,7 +256,7 @@ function buildDemoPayload(resource: string, action: "create" | "update") {
       durationDays: 3,
       nights: 2,
       priceAmount: 2500,
-      currency: "SAR",
+      currency: "AED",
       hasFlights: true,
       status: "draft",
     };

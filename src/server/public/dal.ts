@@ -371,7 +371,7 @@ function mapDestinationCard(
   const date = destination.package_date
     ? formatTripDisplayDate(new Date(destination.package_date))
     : formatTripDisplayDate(new Date());
-  const currency = destination.currency ?? "SAR";
+  const currency = destination.currency ?? "AED";
 
   return {
     slug: destination.slug,
@@ -397,7 +397,7 @@ function mapDestinationCard(
 }
 
 function mapTripCard(row: DbTripCard): TripPackage {
-  const currency = row.currency ?? "SAR";
+  const currency = row.currency ?? "AED";
   const durationDays = Number(row.duration_days);
   const categories = parseTaxonomyNames(row.categories);
   const tags = parseTaxonomyNames(row.tags);
@@ -468,7 +468,7 @@ function mapTripDetail({
   itinerary: ItineraryRow[];
 }): TripPackage {
   const durationDays = Number(row.duration_days ?? basePackage?.durationDays ?? 1);
-  const currency = String(row.currency ?? destination.currency ?? "SAR");
+  const currency = String(row.currency ?? destination.currency ?? "AED");
   const priceAmount = Number(row.price_amount ?? basePackage?.priceAmount ?? 0);
   const city = String(row.city ?? basePackage?.city ?? destination.name);
   const packageGallery = mapGalleryRows(gallery, basePackage);

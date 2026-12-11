@@ -58,7 +58,7 @@ export default async function DestinationDetailPage({
     country: row.country ?? "",
     city: row.city ?? "",
     resultTitle: row.result_title ?? "",
-    currency: row.currency ?? "SAR",
+    currency: row.currency ?? "AED",
     latitude: row.latitude ?? null,
     longitude: row.longitude ?? null,
     mapZoom: row.map_zoom ?? null,

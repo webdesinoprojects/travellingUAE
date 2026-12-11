@@ -898,7 +898,7 @@ function tripRow(row: Record<string, unknown>): AdminResourceRow {
     title: stringValue(row.title),
     destinationId: stringValue(row.destination_id),
     duration: stringValue(row.duration_label) || `${numberValue(row.duration_days)} days`,
-    price: `${stringValue(row.currency) || "SAR"} ${numberValue(
+    price: `${stringValue(row.currency) || "AED"} ${numberValue(
       row.price_amount,
     ).toLocaleString("en-US")}`,
     status: stringValue(row.status),

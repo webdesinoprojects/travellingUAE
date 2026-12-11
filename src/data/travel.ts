@@ -152,7 +152,7 @@ export const bentoPackages: BentoPackage[] = [
   },
   {
     title: "Turkey Eid Route",
-    price: "Starts SAR 2,999",
+    price: "Starts AED 2,999",
     duration: "3 Nights / 4 Days",
     image:
       "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1400&q=82",

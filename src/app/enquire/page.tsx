@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { tr } from "@/lib/i18n";
 import { SERVICE_ENQUIRIES } from "@/lib/service-enquiry";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 
 export const metadata: Metadata = {
   title: "Enquire | Fly Time",
@@ -20,29 +22,31 @@ const OTHER_SERVICES = [
   { href: "/hajj-umrah", label: "Hajj & Umrah", intro: "Packages and guidance for pilgrimage." },
 ];
 
-export default function EnquireIndexPage() {
-  const services = Object.values(SERVICE_ENQUIRIES);
+export default async function EnquireIndexPage() {
+  const [services, locale] = [Object.values(SERVICE_ENQUIRIES), await getCurrentPublicLocale()];
+  const t = (text: string) => tr(locale.code, text);
 
   return (
     <>
-      <main className="min-h-screen bg-background pb-20 pt-32 text-brand-navy dark:text-white">
+      <main className="min-h-screen bg-background pb-20 pt-32 text-foreground">
         <section className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-sm font-semibold text-foreground-muted"
+            className="mb-6 flex items-center gap-2 text-sm font-semibold text-muted-foreground"
           >
             <Link href="/" className="transition hover:text-brand-blue">
-              Home
+              {t("Home")}
             </Link>
-            <ChevronRight aria-hidden="true" className="size-4" />
-            <span className="text-brand-blue">Enquire</span>
+            <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+            <span className="text-brand-blue">{t("Enquire")}</span>
           </nav>
           <h1 className="font-serif text-4xl font-semibold sm:text-5xl">
-            How can we help?
+            {t("How can we help?")}
           </h1>
-          <p className="mt-4 max-w-2xl text-base font-semibold leading-7 text-brand-navy/75 dark:text-white/70">
-            Pick a service and send us a few details. Our team replies by WhatsApp or
-            email, usually within a few hours. Nothing is booked until you confirm.
+          <p className="mt-4 max-w-2xl text-base font-semibold leading-7 text-foreground/75">
+            {t(
+              "Pick a service and send us a few details. Our team replies by WhatsApp or email, usually within a few hours. Nothing is booked until you confirm.",
+            )}
           </p>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -50,18 +54,22 @@ export default function EnquireIndexPage() {
               <li key={service.key}>
                 <ServiceCard
                   href={`/enquire/${service.key}`}
-                  label={service.label}
-                  intro={service.intro}
+                  label={t(service.label)}
+                  intro={t(service.intro)}
                 />
               </li>
             ))}
           </ul>
 
-          <h2 className="mt-14 font-serif text-2xl font-semibold">More from Fly Time</h2>
+          <h2 className="mt-14 font-serif text-2xl font-semibold">{t("More from Fly Time")}</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {OTHER_SERVICES.map((service) => (
               <li key={service.href}>
-                <ServiceCard {...service} />
+                <ServiceCard
+                  href={service.href}
+                  label={t(service.label)}
+                  intro={t(service.intro)}
+                />
               </li>
             ))}
           </ul>
@@ -76,17 +84,17 @@ function ServiceCard({ href, label, intro }: { href: string; label: string; intr
   return (
     <Link
       href={href}
-      className="group flex h-full items-start justify-between gap-4 rounded-lg border border-border-soft bg-white p-5 transition hover:border-brand-blue/40 hover:shadow-[0_14px_36px_rgb(7_23_57/0.1)] dark:bg-white/[0.04] dark:hover:border-brand-sand/40"
+      className="group flex h-full items-start justify-between gap-4 rounded-lg border border-border-soft bg-surface p-5 transition hover:border-brand-blue/40 hover:shadow-[0_14px_36px_rgb(7_23_57/0.1)]"
     >
       <span>
         <span className="block text-lg font-extrabold">{label}</span>
-        <span className="mt-1.5 block text-sm font-semibold leading-6 text-brand-navy/70 dark:text-white/65">
+        <span className="mt-1.5 block text-sm font-semibold leading-6 text-foreground/70">
           {intro}
         </span>
       </span>
       <ArrowRight
         aria-hidden="true"
-        className="mt-1 size-5 shrink-0 text-brand-blue transition group-hover:translate-x-0.5 dark:text-brand-sand"
+        className="mt-1 size-5 shrink-0 text-brand-blue transition group-hover:translate-x-0.5 rtl:rotate-180 dark:text-brand-sand"
       />
     </Link>
   );

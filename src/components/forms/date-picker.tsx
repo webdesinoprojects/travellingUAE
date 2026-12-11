@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { cn } from "@/lib/utils";
 
 /** Parse "YYYY-MM-DD" as a local date (no UTC shift). */
@@ -45,6 +46,7 @@ export function DatePicker({
   invalid?: boolean;
   describedBy?: string;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const selected = parseIsoDate(value);
   const today = new Date();
@@ -67,7 +69,7 @@ export function DatePicker({
           )}
         >
           <CalendarDays aria-hidden="true" className="text-muted-foreground" />
-          {selected ? format(selected, "EEE, d MMM yyyy") : placeholder}
+          {selected ? format(selected, "EEE, d MMM yyyy") : t(placeholder)}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

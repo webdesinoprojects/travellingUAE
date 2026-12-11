@@ -1,17 +1,22 @@
+"use client";
+
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { conciergeWhatsAppHref } from "@/lib/concierge-contact";
 
 export function WhatsAppButton() {
+  const { t } = useI18n();
+
   return (
     <a
       href={conciergeWhatsAppHref()}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with Fly Time on WhatsApp, 24/7 concierge assistance"
-      title="Chat on WhatsApp"
+      aria-label={t("Chat with Fly Time on WhatsApp, 24/7 concierge assistance")}
+      title={t("Chat on WhatsApp")}
       className="group fixed bottom-5 end-5 z-50 flex items-center gap-3 sm:bottom-6 sm:end-6"
     >
       <span className="hidden border border-white/10 bg-[#0c0b09]/92 px-3 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] text-[#f3ede2] opacity-0 shadow-lg backdrop-blur transition group-hover:opacity-100 sm:block">
-        24/7 concierge assistance
+        {t("24/7 concierge assistance")}
       </span>
       <span className="grid size-13 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition group-hover:scale-105 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[#25D366]">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7 fill-current">

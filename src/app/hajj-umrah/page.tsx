@@ -5,7 +5,9 @@ import Link from "next/link";
 
 import { HajjUmrahEnquiryForm } from "@/components/hajj-umrah/HajjUmrahEnquiryForm";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { tr } from "@/lib/i18n";
 import { getPublicHajjUmrahContent } from "@/server/public/hajj-umrah";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 
 const unsplash = (id: string, width: number) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=80`;
@@ -55,7 +57,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HajjUmrahPage() {
-  const content = await getPublicHajjUmrahContent();
+  const [content, locale] = await Promise.all([
+    getPublicHajjUmrahContent(),
+    getCurrentPublicLocale(),
+  ]);
+  const t = (text: string) => tr(locale.code, text);
 
   return (
     <>
@@ -95,7 +101,7 @@ export default async function HajjUmrahPage() {
           <div className="mx-auto flex min-h-[460px] w-full max-w-[1320px] flex-col justify-end px-4 pb-12 pt-36 sm:min-h-[540px] sm:px-6 lg:min-h-[600px] lg:px-10 lg:pb-16">
             <p className="lux-eyebrow flex items-center gap-3">
               <span className="lux-rule" aria-hidden="true" />
-              Pilgrimage · Makkah & Madinah
+              {t("Pilgrimage · Makkah & Madinah")}
             </p>
             <h1 className="lux-display mt-5 max-w-3xl text-[2.6rem] text-[#f3ede2] sm:text-6xl">
               {content.heroTitle}
@@ -107,13 +113,13 @@ export default async function HajjUmrahPage() {
           <div className="min-w-0">
             <nav
               aria-label="Breadcrumb"
-              className="mb-9 flex items-center gap-2 text-sm font-semibold text-foreground-muted"
+              className="mb-9 flex items-center gap-2 text-sm font-semibold text-muted-foreground"
             >
               <Link href="/" className="transition hover:text-brand-blue">
-                Home
+                {t("Home")}
               </Link>
-              <ChevronRight aria-hidden="true" className="size-4" />
-              <span className="text-brand-blue">{content.breadcrumbLabel}</span>
+              <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+              <span className="text-brand-blue">{t(content.breadcrumbLabel)}</span>
             </nav>
 
             <article className="max-w-5xl break-words">
@@ -127,7 +133,7 @@ export default async function HajjUmrahPage() {
 
               <div className="mt-7">
                 <h3 className="text-lg font-extrabold text-brand-navy dark:text-white">
-                  Key Benefits:
+                  {t("Key Benefits:")}
                 </h3>
                 <ul className="mt-4 grid gap-3 text-base font-semibold text-brand-navy/86 dark:text-white/78">
                   {content.benefits.map((benefit) => (

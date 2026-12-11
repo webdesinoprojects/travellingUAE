@@ -1,8 +1,11 @@
 import { ArrowRight, Wifi } from "lucide-react";
 import Link from "next/link";
 
+import { ConvertedPriceText } from "@/components/ui/ConvertedPrice";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { tr, trDynamic } from "@/lib/i18n";
 import type { EsimPromoContent } from "@/server/public/esim-promo-helpers";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 
 import { EsimPromoFlag } from "./EsimPromoFlag";
 
@@ -11,18 +14,21 @@ import { EsimPromoFlag } from "./EsimPromoFlag";
  * (see server/public/esim-promo.ts). Never fetches — all data arrives as props,
  * so the homepage never calls Airhub live.
  */
-export function EsimPromoSection({ content }: { content: EsimPromoContent }) {
+export async function EsimPromoSection({ content }: { content: EsimPromoContent }) {
   if (content.cards.length === 0) {
     return null;
   }
+
+  const locale = await getCurrentPublicLocale();
+  const t = (text: string) => tr(locale.code, text);
 
   return (
     <section id="esim-promo" className="bg-background py-20 text-foreground sm:py-28">
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <SectionHeading
-          eyebrow={content.eyebrow}
-          title={content.title}
-          description={content.subtitle}
+          eyebrow={t(content.eyebrow)}
+          title={t(content.title)}
+          description={t(content.subtitle)}
         />
 
         {/*
@@ -35,7 +41,7 @@ export function EsimPromoSection({ content }: { content: EsimPromoContent }) {
             <Link
               key={card.countryCode}
               href={card.href}
-              aria-label={`View eSIM plans for ${card.countryName}`}
+              aria-label={t(`View eSIM plans for ${card.countryName}`)}
               className="group flex w-[280px] shrink-0 snap-start flex-col gap-5 border border-border bg-surface p-6 transition hover:border-brand-blue/50 sm:w-auto sm:shrink"
             >
               <div className="flex items-center gap-4">
@@ -59,12 +65,12 @@ export function EsimPromoSection({ content }: { content: EsimPromoContent }) {
                   {card.dataLabel ? (
                     <span className="inline-flex items-center gap-1.5 border border-border px-2.5 py-1">
                       <Wifi aria-hidden="true" className="size-3.5" />
-                      {card.dataLabel}
+                      {trDynamic(locale.code, card.dataLabel)}
                     </span>
                   ) : null}
                   {card.validityLabel ? (
                     <span className="inline-flex items-center border border-border px-2.5 py-1">
-                      {card.validityLabel}
+                      {trDynamic(locale.code, card.validityLabel)}
                     </span>
                   ) : null}
                 </div>
@@ -72,10 +78,13 @@ export function EsimPromoSection({ content }: { content: EsimPromoContent }) {
 
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
                 <p className="text-sm text-foreground/65">
-                  {card.startingPriceLabel ?? "View available plans"}
+                  <ConvertedPriceText
+                    priceText={card.startingPriceLabel}
+                    fallback={t("View available plans")}
+                  />
                 </p>
                 <span className="inline-flex items-center gap-1.5 text-[0.68rem] uppercase tracking-[0.2em] text-brand-blue transition group-hover:gap-2.5">
-                  View plans
+                  {t("View plans")}
                   <ArrowRight aria-hidden="true" className="size-3.5 rtl:rotate-180" />
                 </span>
               </div>
@@ -85,7 +94,7 @@ export function EsimPromoSection({ content }: { content: EsimPromoContent }) {
 
         <div className="mt-12 flex justify-center">
           <Link href={content.ctaHref} className="lux-btn lux-btn-ink">
-            {content.ctaLabel}
+            {t(content.ctaLabel)}
             <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
           </Link>
         </div>

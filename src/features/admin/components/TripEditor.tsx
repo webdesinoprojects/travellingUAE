@@ -234,7 +234,7 @@ export function TripEditor({
             label="Currency"
             id="currency"
             name="currency"
-            defaultValue={initial.currency ?? "SAR"}
+            defaultValue={initial.currency ?? "AED"}
             maxLength={12}
           />
           <FieldNumber

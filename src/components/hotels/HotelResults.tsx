@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 
 import { HotelImage } from "@/components/hotels/HotelImage";
+import { useI18n } from "@/components/providers/LocaleProvider";
+import { ConvertedAmount } from "@/components/ui/ConvertedPrice";
 import {
   DEFAULT_HOTEL_FILTER,
   computeHotelFacets,
@@ -44,6 +46,7 @@ export function HotelResults({
   hotels: HotelSearchCardDTO[];
   searchId: string;
 }) {
+  const { t, isArabic } = useI18n();
   const [filter, setFilter] = useState<HotelFilterState>(DEFAULT_HOTEL_FILTER);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -68,8 +71,9 @@ export function HotelResults({
         {/* Toolbar: count + sort + mobile filter button */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-black text-brand-navy dark:text-white">
-            {visible.length} of {hotels.length}{" "}
-            {hotels.length === 1 ? "property" : "properties"}
+            {isArabic
+              ? `${visible.length} من ${hotels.length} عقار`
+              : `${visible.length} of ${hotels.length} ${hotels.length === 1 ? "property" : "properties"}`}
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -78,13 +82,13 @@ export function HotelResults({
               className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-soft bg-surface px-3 text-sm font-bold lg:hidden"
             >
               <SlidersHorizontal className="size-4" aria-hidden="true" />
-              Filters
+              {t("Filters")}
               {!isDefaultHotelFilter(filter) ? (
                 <span className="size-2 rounded-full bg-brand-blue" aria-hidden="true" />
               ) : null}
             </button>
             <label className="inline-flex items-center gap-2 rounded-lg border border-border-soft bg-surface px-3 text-sm font-bold">
-              <span className="hidden text-brand-brown sm:inline">Sort</span>
+              <span className="hidden text-brand-brown sm:inline">{t("Sort")}</span>
               <select
                 value={filter.sort}
                 onChange={(e) => patch({ sort: e.target.value as HotelSortKey })}
@@ -93,7 +97,7 @@ export function HotelResults({
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(o.label)}
                   </option>
                 ))}
               </select>
@@ -110,9 +114,9 @@ export function HotelResults({
           </div>
         ) : (
           <div className="rounded-lg border border-border-soft bg-surface p-8 text-center">
-            <p className="text-lg font-black">No hotels match your filters</p>
+            <p className="text-lg font-black">{t("No hotels match your filters")}</p>
             <button type="button" onClick={reset} className="mt-3 text-sm font-black text-brand-blue">
-              Clear all filters
+              {t("Clear all filters")}
             </button>
           </div>
         )}
@@ -120,12 +124,12 @@ export function HotelResults({
 
       {/* Mobile filter drawer */}
       {drawerOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("Filters")}>
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-background shadow-xl">
+          <div className="absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col bg-background shadow-xl">
             <div className="flex items-center justify-between border-b border-border-soft px-4 py-3">
-              <span className="text-base font-black">Filters</span>
-              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close filters" className="p-1">
+              <span className="text-base font-black">{t("Filters")}</span>
+              <button type="button" onClick={() => setDrawerOpen(false)} aria-label={t("Close filters")} className="p-1">
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
@@ -136,7 +140,7 @@ export function HotelResults({
                 onClick={() => setDrawerOpen(false)}
                 className="min-h-11 w-full rounded-lg bg-brand-blue text-sm font-black text-white"
               >
-                Show {visible.length} results
+                {isArabic ? `عرض ${visible.length} نتيجة` : `Show ${visible.length} results`}
               </button>
             </div>
           </div>
@@ -289,6 +293,7 @@ function FilterPanel({
 }
 
 function HotelRow({ hotel, searchId }: { hotel: HotelSearchCardDTO; searchId: string }) {
+  const { t, isArabic } = useI18n();
   const perNight = hotel.nights > 0 ? Math.round(hotel.priceAmount / hotel.nights) : null;
   const star = hotel.starRating ? Math.max(1, Math.min(5, Math.round(hotel.starRating))) : 0;
 
@@ -326,32 +331,37 @@ function HotelRow({ hotel, searchId }: { hotel: HotelSearchCardDTO; searchId: st
           </div>
         </div>
 
-        <div className="flex items-end justify-between gap-3 border-t border-border-soft pt-4 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+        <div className="flex items-end justify-between gap-3 border-t border-border-soft pt-4 sm:flex-col sm:items-end sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0">
           {hotel.priceAmount > 0 ? (
-            <div className="sm:text-right">
+            <div className="sm:text-end">
               <span className="block text-[11px] font-bold uppercase text-brand-navy/50 dark:text-white/50">
-                {hotel.nights > 0 ? `${hotel.nights} night${hotel.nights === 1 ? "" : "s"} from` : "From"}
+                {hotel.nights > 0
+                  ? isArabic
+                    ? `${hotel.nights} ليالٍ ابتداءً من`
+                    : `${hotel.nights} night${hotel.nights === 1 ? "" : "s"} from`
+                  : t("From")}
               </span>
               <span className="text-xl font-black">
-                {hotel.currency} {hotel.priceAmount.toLocaleString("en")}
+                <ConvertedAmount amount={hotel.priceAmount} sourceCurrency={hotel.currency} />
               </span>
               {perNight ? (
                 <span className="block text-xs font-semibold text-brand-navy/50 dark:text-white/50">
-                  {hotel.currency} {perNight.toLocaleString("en")} / night
+                  <ConvertedAmount amount={perNight} sourceCurrency={hotel.currency} />{" "}
+                  {isArabic ? "/ ليلة" : "/ night"}
                 </span>
               ) : null}
             </div>
           ) : (
-            <span className="text-sm font-bold text-brand-navy/60 sm:text-right dark:text-white/60">
-              Live rates on the hotel page
+            <span className="text-sm font-bold text-brand-navy/60 sm:text-end dark:text-white/60">
+              {t("Live rates on the hotel page")}
             </span>
           )}
           <Link
             href={`/hotels/${encodeURIComponent(hotel.hotelId)}?search=${searchId}`}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-extrabold text-white transition hover:bg-brand-navy"
           >
-            View rooms
-            <ArrowRight className="size-4" aria-hidden="true" />
+            {t("View rooms")}
+            <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
       </div>

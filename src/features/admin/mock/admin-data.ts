@@ -54,7 +54,7 @@ export const adminNavItems: AdminNavItem[] = [
 export const adminMetrics: AdminMetric[] = [
   {
     label: "Revenue tracked",
-    value: "SAR 312k",
+    value: "AED 312k",
     change: "+12.8%",
     helper: "Confirmed packages and paid add-ons",
     tone: "navy",
@@ -86,7 +86,7 @@ export const adminPackageCards: AdminPackageCard[] = [
   {
     title: "A Grand Eid in the City of Sultans",
     destination: "Turkey",
-    price: "SAR 8,738",
+    price: "AED 8,738",
     duration: "4 days",
     status: "published",
     image:
@@ -96,7 +96,7 @@ export const adminPackageCards: AdminPackageCard[] = [
   {
     title: "Phuket Island Holiday",
     destination: "Thailand",
-    price: "SAR 6,480",
+    price: "AED 6,480",
     duration: "5 days",
     status: "published",
     image:
@@ -106,7 +106,7 @@ export const adminPackageCards: AdminPackageCard[] = [
   {
     title: "Interlaken Alpine Break",
     destination: "Switzerland",
-    price: "SAR 9,340",
+    price: "AED 9,340",
     duration: "5 days",
     status: "draft",
     image:
@@ -123,7 +123,7 @@ export const adminBookings: AdminBooking[] = [
     destination: "Istanbul",
     travelDate: "27 May 2026",
     travelers: 2,
-    value: "SAR 8,738",
+    value: "AED 8,738",
     status: "new",
   },
   {
@@ -133,7 +133,7 @@ export const adminBookings: AdminBooking[] = [
     destination: "Phuket",
     travelDate: "04 Jun 2026",
     travelers: 4,
-    value: "SAR 12,960",
+    value: "AED 12,960",
     status: "contacted",
   },
   {
@@ -143,7 +143,7 @@ export const adminBookings: AdminBooking[] = [
     destination: "Zurich",
     travelDate: "01 Jun 2026",
     travelers: 2,
-    value: "SAR 11,890",
+    value: "AED 11,890",
     status: "confirmed",
   },
   {
@@ -153,7 +153,7 @@ export const adminBookings: AdminBooking[] = [
     destination: "Pattaya",
     travelDate: "18 Jun 2026",
     travelers: 3,
-    value: "SAR 5,535",
+    value: "AED 5,535",
     status: "completed",
   },
 ];
@@ -643,7 +643,7 @@ export const dashboardQuickActions = [
 ];
 
 export const dashboardFinance = [
-  { label: "Collected", value: "SAR 218k", icon: CircleDollarSign },
-  { label: "Quoted", value: "SAR 94k", icon: Compass },
+  { label: "Collected", value: "AED 218k", icon: CircleDollarSign },
+  { label: "Quoted", value: "AED 94k", icon: Compass },
   { label: "Travel dates", value: "27 live", icon: CalendarDays },
 ];

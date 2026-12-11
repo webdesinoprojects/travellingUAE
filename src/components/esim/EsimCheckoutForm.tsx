@@ -3,6 +3,7 @@
 import { CheckCircle2, CreditCard, Loader2, MailCheck } from "lucide-react";
 import { useState } from "react";
 
+import { useI18n } from "@/components/providers/LocaleProvider";
 import type { AirhubPublicPlan } from "@/server/providers/airhub/contracts";
 
 type ApiResponse =
@@ -22,6 +23,7 @@ export function EsimCheckoutForm({
   plan: AirhubPublicPlan;
   countryCode: string;
 }) {
+  const { t, isArabic } = useI18n();
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
@@ -153,29 +155,30 @@ export function EsimCheckoutForm({
     <form onSubmit={handleSubmit} className="rounded-lg border border-border-soft bg-surface p-5 shadow-sm">
       <div>
         <p className="text-xs font-black uppercase text-brand-blue">
-          Secure checkout
+          {t("Secure checkout")}
         </p>
         <h2 className="mt-2 text-2xl font-black">{plan.planName ?? plan.planCode}</h2>
         <p className="mt-2 text-sm font-semibold text-brand-navy/60 dark:text-white/60">
-          Payment opens in Stripe. eSIM purchase remains disabled until Airhub live
-          fulfillment is explicitly enabled.
+          {isArabic
+            ? "يتم الدفع عبر Stripe بأمان."
+            : "Payment opens in Stripe. eSIM purchase remains disabled until Airhub live fulfillment is explicitly enabled."}
         </p>
       </div>
 
       <div className="mt-6 grid gap-4">
         <label className="grid gap-2 text-sm font-bold">
-          Full name
+          {t("Full name")}
           <input
             value={guestName}
             onChange={(event) => setGuestName(event.target.value)}
             maxLength={120}
             className="min-h-12 rounded-lg border border-border-soft bg-white px-4 outline-none focus:border-brand-blue dark:bg-surface-muted"
-            placeholder="Passenger name"
+            placeholder={isArabic ? "اسم المسافر" : "Passenger name"}
           />
         </label>
 
         <label className="grid gap-2 text-sm font-bold">
-          Email
+          {t("Email")}
           <input
             type="email"
             required
@@ -201,7 +204,11 @@ export function EsimCheckoutForm({
               ) : (
                 <MailCheck className="size-4 text-brand-blue" aria-hidden="true" />
               )}
-              {emailVerified ? "Email verified" : "Verify email before payment"}
+              {emailVerified
+                ? isArabic
+                  ? "تم التحقق من البريد الإلكتروني"
+                  : "Email verified"
+                : t("Verify email before payment.")}
             </div>
             <button
               type="button"
@@ -210,7 +217,7 @@ export function EsimCheckoutForm({
               className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-soft bg-white px-3 text-xs font-black text-brand-navy disabled:opacity-50 dark:bg-white/10 dark:text-white"
             >
               {otpBusy === "send" ? <Loader2 className="size-4 animate-spin" /> : null}
-              Send code
+              {isArabic ? "إرسال الرمز" : "Send code"}
             </button>
           </div>
 
@@ -222,7 +229,7 @@ export function EsimCheckoutForm({
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
-                placeholder="6-digit code"
+                placeholder={isArabic ? "رمز من 6 أرقام" : "6-digit code"}
                 className="min-h-11 flex-1 rounded-lg border border-border-soft bg-[#fffaf2] px-3 text-sm font-bold tracking-[0.18em] text-brand-navy outline-none focus:border-brand-blue dark:bg-white/10 dark:text-white"
               />
               <button
@@ -232,7 +239,7 @@ export function EsimCheckoutForm({
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-navy px-4 text-sm font-black text-white disabled:opacity-50 dark:bg-brand-sand dark:text-brand-navy"
               >
                 {otpBusy === "verify" ? <Loader2 className="size-4 animate-spin" /> : null}
-                Verify
+                {isArabic ? "تحقق" : "Verify"}
               </button>
             </div>
           ) : null}
@@ -258,18 +265,18 @@ export function EsimCheckoutForm({
         </div>
 
         <label className="grid gap-2 text-sm font-bold">
-          Phone
+          {t("Phone")}
           <input
             value={guestPhone}
             onChange={(event) => setGuestPhone(event.target.value)}
             maxLength={40}
             className="min-h-12 rounded-lg border border-border-soft bg-white px-4 outline-none focus:border-brand-blue dark:bg-surface-muted"
-            placeholder="Optional"
+            placeholder={isArabic ? "اختياري" : "Optional"}
           />
         </label>
 
         <label className="grid gap-2 text-sm font-bold">
-          Travel date
+          {t("Travel date")}
           <input
             type="date"
             value={travelDate}
@@ -295,7 +302,7 @@ export function EsimCheckoutForm({
         ) : (
           <CreditCard className="size-4" aria-hidden="true" />
         )}
-        Continue to payment
+        {isArabic ? "المتابعة إلى الدفع" : "Continue to payment"}
       </button>
     </form>
   );

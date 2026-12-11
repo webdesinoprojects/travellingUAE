@@ -232,7 +232,7 @@ const collectionItems = [
   ["00000000-0000-4000-8000-000000001321", "00000000-0000-4000-8000-000000001302", "Kathmandu & Peaks", "Nepal route", "Starts INR 14,444", "4 Nights / 5 Days", "View Route", "/trips", "00000000-0000-4000-8000-000000000110", 10, { size: "featured" }],
   ["00000000-0000-4000-8000-000000001322", "00000000-0000-4000-8000-000000001302", "Vietnam Coastline", "Vietnam route", "Starts INR 33,899", "3 Nights / 4 Days", "View Route", "/trips", "00000000-0000-4000-8000-000000000111", 20, { size: "small" }],
   ["00000000-0000-4000-8000-000000001323", "00000000-0000-4000-8000-000000001302", "Malaysia City Break", "Malaysia route", "Starts INR 27,666", "3 Nights / 4 Days", "View Route", "/trips", "00000000-0000-4000-8000-000000000112", 30, { size: "small" }],
-  ["00000000-0000-4000-8000-000000001324", "00000000-0000-4000-8000-000000001302", "Turkey Eid Route", "Turkey route", "Starts SAR 2,999", "3 Nights / 4 Days", "View Route", "/trips/turkey", "00000000-0000-4000-8000-000000000113", 40, { size: "wide" }],
+  ["00000000-0000-4000-8000-000000001324", "00000000-0000-4000-8000-000000001302", "Turkey Eid Route", "Turkey route", "Starts AED 2,999", "3 Nights / 4 Days", "View Route", "/trips/turkey", "00000000-0000-4000-8000-000000000113", 40, { size: "wide" }],
 ].map(([id, collection_id, title, subtitle, price_label, duration_label, action_label, href, media_id, sort_order, metadata]) => ({
   id,
   collection_id,

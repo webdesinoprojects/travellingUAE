@@ -2,6 +2,7 @@ import { ArrowLeft, WifiOff } from "lucide-react";
 import Link from "next/link";
 
 import { PaginatedPlanGrid } from "@/components/esim/PaginatedPlanGrid";
+import { tr } from "@/lib/i18n";
 import type {
   AirhubPublicCountry,
   AirhubPublicPlan,
@@ -13,6 +14,7 @@ import {
   type AirhubCountryPlanPageModel,
 } from "@/server/providers/airhub/page-model";
 import { getVisibleAirhubPlansForCountry } from "@/server/esim/public-plans";
+import { getCurrentPublicLocale } from "@/server/public/translations";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,11 @@ export default async function EsimCountryPage({
 }: {
   params: Promise<{ countryCode: string }>;
 }) {
-  const { countryCode } = await params;
+  const [{ countryCode }, locale] = await Promise.all([
+    params,
+    getCurrentPublicLocale(),
+  ]);
+  const t = (text: string) => tr(locale.code, text);
   let country: AirhubPublicCountry | null = null;
   let plans: AirhubPublicPlan[] = [];
   let planStatus: "ok" | "disabled" | "fetch_failed" = "ok";
@@ -68,14 +74,16 @@ export default async function EsimCountryPage({
             href="/esim"
             className="inline-flex items-center gap-2 text-sm font-black text-brand-blue"
           >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Back to countries
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            {t("Back to countries")}
           </Link>
           <p className="mt-5 text-xs font-black uppercase tracking-[0.16em] text-brand-blue dark:text-brand-sand">
-            Country eSIM plans
+            {t("Country eSIM plans")}
           </p>
           <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">
-            eSIM plans for {displayCountryName}
+            {locale.code === "ar"
+              ? `باقات الشريحة الإلكترونية لـ ${displayCountryName}`
+              : `eSIM plans for ${displayCountryName}`}
           </h1>
           {pageModel.countryName ? (
             <p className="mt-3 text-sm font-bold text-brand-navy/55 dark:text-white/55">

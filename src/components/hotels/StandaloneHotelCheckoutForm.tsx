@@ -3,6 +3,7 @@
 import { AlertCircle, CreditCard, Loader2, ShieldAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { ThreeDsVerificationForm, type ThreeDsRedirect } from "@/components/hotels/ThreeDsVerificationForm";
 import type { StandaloneHotelCheckoutSummaryDTO } from "@/types/hotels";
 import type { CheckoutGuestGender, CheckoutGuestRoom } from "@/types/itinerary";
@@ -64,6 +65,7 @@ function createGuestRooms(rooms: CheckoutGuestRoom[]): GuestFormRoom[] {
 }
 
 export function StandaloneHotelCheckoutForm({ summary }: Props) {
+  const { formatAmount } = useCurrency();
   const [guestRooms, setGuestRooms] = useState<GuestFormRoom[]>(() =>
     createGuestRooms(summary.rooms),
   );
@@ -80,8 +82,11 @@ export function StandaloneHotelCheckoutForm({ summary }: Props) {
 
   const paymentLabel = useMemo(() => {
     if (summary.payment.mode === "unsupported") return null;
-    return `${summary.payment.currencyCode} ${Number(summary.payment.amount).toLocaleString("en")}`;
-  }, [summary.payment]);
+    const formatted = formatAmount(Number(summary.payment.amount), summary.payment.currencyCode);
+    return formatted.settlementLabel
+      ? `${formatted.label} (${formatted.settlementLabel})`
+      : formatted.label;
+  }, [formatAmount, summary.payment]);
 
   function updateGuest(
     roomIndex: number,

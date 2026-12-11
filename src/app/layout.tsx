@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Amiri, Cairo, Cormorant_Garamond, Jost } from "next/font/google";
 import { cookies } from "next/headers";
 import { AppChrome } from "@/components/layout/AppChrome";
+import { CURRENCY_COOKIE_NAME, resolveDisplayCurrency } from "@/lib/currency";
 import { resolveLegacyServiceHref } from "@/lib/service-routes";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { getPublicHeaderNavigation } from "@/server/public/cms";
@@ -26,6 +27,20 @@ const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cairo",
+  display: "swap",
+});
+
+const amiri = Amiri({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-amiri",
   display: "swap",
 });
 
@@ -55,6 +70,10 @@ const navTranslationKeys: Record<string, string> = {
   "Hajj & Umrah": "nav.hajjUmrah",
   Visa: "nav.visa",
   Concierge: "nav.concierge",
+  "Private Jet Charter": "nav.privateJet",
+  "Yacht Charter": "nav.yacht",
+  "Restaurant Reservations": "nav.dining",
+  "VIP Concierge": "nav.vipConcierge",
   More: "nav.more",
   Transfers: "nav.transfers",
   "Car Rental": "nav.carRental",
@@ -80,6 +99,9 @@ export default async function RootLayout({
     locales,
     cookieStore.get(LOCALE_COOKIE_NAME)?.value,
   );
+  const currentCurrency = resolveDisplayCurrency(
+    cookieStore.get(CURRENCY_COOKIE_NAME)?.value,
+  );
   const commonTranslations = await getPublicTranslations(
     currentLocale.code,
     "common",
@@ -99,7 +121,7 @@ export default async function RootLayout({
       lang={currentLocale.code}
       dir={currentLocale.direction}
       suppressHydrationWarning
-      className={`${jost.variable} ${cormorant.variable} h-full scroll-smooth antialiased`}
+      className={`${jost.variable} ${cormorant.variable} ${cairo.variable} ${amiri.variable} h-full scroll-smooth antialiased`}
     >
       <head>
         {/* Apply the saved/system theme before first paint: avoids a light
@@ -108,6 +130,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full bg-background text-foreground">
         <AppChrome
+          currentCurrency={currentCurrency}
           currentLocale={currentLocale}
           navItems={localizedNavItems}
           locales={locales}

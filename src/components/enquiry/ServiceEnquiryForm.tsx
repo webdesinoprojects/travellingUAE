@@ -25,6 +25,7 @@ import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { DatePicker } from "@/components/forms/date-picker";
 import { NumberStepper } from "@/components/forms/number-stepper";
 import { PhoneInput } from "@/components/forms/phone-input";
+import { useI18n } from "@/components/providers/LocaleProvider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,6 +101,7 @@ export function ServiceEnquiryForm({
   service: ServiceEnquiryKey;
   initialValues: Record<string, string>;
 }) {
+  const { t, isArabic } = useI18n();
   const config = SERVICE_ENQUIRIES[service];
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<EnquiryFieldErrors>({});
@@ -248,10 +250,10 @@ export function ServiceEnquiryForm({
       <CardHeader className="gap-3 border-b border-border bg-muted/50 px-5 py-5 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <Badge variant="secondary" className="rounded-full px-2.5 font-bold">
-            {config.label}
+            {t(config.label)}
           </Badge>
           <span className="text-xs font-semibold text-muted-foreground">
-            {progress}% complete
+            {isArabic ? `${progress}% مكتمل` : `${progress}% complete`}
           </span>
         </div>
         <div
@@ -267,9 +269,17 @@ export function ServiceEnquiryForm({
             style={{ width: `${progress}%` }}
           />
         </div>
-        <CardTitle className="font-serif text-2xl">{config.title}</CardTitle>
+        <CardTitle className="font-serif text-2xl">{t(config.title)}</CardTitle>
         <CardDescription>
-          Takes about a minute. Fields marked <span className="text-primary">*</span> are required.
+          {isArabic ? (
+            <>
+              يستغرق دقيقة واحدة. الحقول المميزة بـ <span className="text-primary">*</span> مطلوبة.
+            </>
+          ) : (
+            <>
+              Takes about a minute. Fields marked <span className="text-primary">*</span> are required.
+            </>
+          )}
         </CardDescription>
       </CardHeader>
 
@@ -279,17 +289,23 @@ export function ServiceEnquiryForm({
             <Alert variant="destructive" className="mb-6">
               <AlertCircle />
               <AlertTitle>
-                {errorCount === 1 ? "1 field needs attention" : `${errorCount} fields need attention`}
+                {isArabic
+                  ? errorCount === 1
+                    ? "حقل واحد يحتاج للمراجعة"
+                    : `${errorCount} حقول تحتاج للمراجعة`
+                  : errorCount === 1
+                    ? "1 field needs attention"
+                    : `${errorCount} fields need attention`}
               </AlertTitle>
-              <AlertDescription>Check the highlighted fields below and try again.</AlertDescription>
+              <AlertDescription>{t("Check the highlighted fields below and try again.")}</AlertDescription>
             </Alert>
           ) : null}
 
           <FieldGroup>
             <FieldSet>
-              <SectionLegend step={1} title="Trip details" />
+              <SectionLegend step={1} title={t("Trip details")} />
               <FieldDescription className="-mt-1">
-                The more you tell us, the more accurate your quote.
+                {t("The more you tell us, the more accurate your quote.")}
               </FieldDescription>
               <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
                 {config.fields.map((field) => (
@@ -309,17 +325,17 @@ export function ServiceEnquiryForm({
             <FieldSeparator />
 
             <FieldSet>
-              <SectionLegend step={2} title="Your contact details" />
+              <SectionLegend step={2} title={t("Your contact details")} />
               <FieldDescription className="-mt-1">
-                We reply by WhatsApp or email, usually within a few hours.
+                {t("We reply by WhatsApp or email, usually within a few hours.")}
               </FieldDescription>
               <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
                 <FormField
                   id="enq-fullName"
-                  label="Full name"
+                  label={t("Full name")}
                   required
                   error={errors.fullName}
-                  description="As it appears on your passport."
+                  description={t("As it appears on your passport.")}
                   className="sm:col-span-2"
                 >
                   <IconInput
@@ -329,11 +345,11 @@ export function ServiceEnquiryForm({
                     onChange={(value) => update("fullName", value)}
                     autoComplete="name"
                     maxLength={120}
-                    placeholder="e.g. Aisha Khan"
+                    placeholder={isArabic ? "مثال: سارة المنصوري" : "e.g. Aisha Khan"}
                     invalid={Boolean(errors.fullName)}
                   />
                 </FormField>
-                <FormField id="enq-email" label="Email" required error={errors.email}>
+                <FormField id="enq-email" label={t("Email")} required error={errors.email}>
                   <IconInput
                     id="enq-email"
                     icon={Mail}
@@ -348,7 +364,7 @@ export function ServiceEnquiryForm({
                 </FormField>
                 <FormField
                   id="enq-phoneNumber"
-                  label="Phone / WhatsApp"
+                  label={t("Phone / WhatsApp")}
                   required
                   error={errors.phoneCode ?? errors.phoneNumber}
                 >
@@ -363,9 +379,9 @@ export function ServiceEnquiryForm({
                 </FormField>
                 <FormField
                   id="enq-nationality"
-                  label="Nationality"
+                  label={t("Nationality")}
                   error={errors.nationality}
-                  description="Optional. Helps us check visa and fare rules."
+                  description={t("Optional. Helps us check visa and fare rules.")}
                   className="sm:col-span-2"
                 >
                   <IconInput
@@ -374,7 +390,7 @@ export function ServiceEnquiryForm({
                     value={values.nationality}
                     onChange={(value) => update("nationality", value)}
                     maxLength={80}
-                    placeholder="e.g. Indian, Emirati, British"
+                    placeholder={isArabic ? "مثال: إماراتية، سعودية، بريطانية" : "e.g. Indian, Emirati, British"}
                     invalid={Boolean(errors.nationality)}
                   />
                 </FormField>
@@ -408,10 +424,10 @@ export function ServiceEnquiryForm({
               />
               <FieldContent>
                 <FieldLabel htmlFor="enq-consent" className="font-semibold leading-snug">
-                  Fly Time may contact me about this enquiry
+                  {t("Fly Time may contact me about this enquiry")}
                 </FieldLabel>
                 <FieldDescription>
-                  By phone, WhatsApp or email. We never share your details.
+                  {t("By phone, WhatsApp or email. We never share your details.")}
                 </FieldDescription>
                 {errors.consent ? <FieldError>{errors.consent}</FieldError> : null}
               </FieldContent>
@@ -421,7 +437,7 @@ export function ServiceEnquiryForm({
           {statusMessage && status === "error" ? (
             <Alert variant="destructive" className="mt-6" aria-live="polite">
               <AlertCircle />
-              <AlertTitle>Not sent</AlertTitle>
+              <AlertTitle>{t("Not sent")}</AlertTitle>
               <AlertDescription>{statusMessage}</AlertDescription>
             </Alert>
           ) : null}
@@ -437,19 +453,19 @@ export function ServiceEnquiryForm({
             {status === "submitting" ? (
               <>
                 <Loader2 className="animate-spin" />
-                Sending your enquiry...
+                {t("Sending your enquiry...")}
               </>
             ) : (
               <>
                 <Send />
-                Send enquiry
+                {t("Send enquiry")}
               </>
             )}
           </Button>
           <ul className="grid w-full gap-2 text-xs font-medium text-muted-foreground sm:grid-cols-3">
-            <TrustItem icon={WalletCards}>No payment now</TrustItem>
-            <TrustItem icon={Clock}>Reply within hours</TrustItem>
-            <TrustItem icon={ShieldCheck}>Details kept private</TrustItem>
+            <TrustItem icon={WalletCards}>{t("No payment now")}</TrustItem>
+            <TrustItem icon={Clock}>{t("Reply within hours")}</TrustItem>
+            <TrustItem icon={ShieldCheck}>{t("Details kept private")}</TrustItem>
           </ul>
         </CardFooter>
       </form>
@@ -494,6 +510,8 @@ function FormField({
   className?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
+
   return (
     <Field data-invalid={Boolean(error)} className={cn("gap-2", className)}>
       <FieldLabel htmlFor={id} className="font-semibold">
@@ -503,7 +521,7 @@ function FormField({
             *
           </span>
         ) : (
-          <span className="font-normal text-muted-foreground">(optional)</span>
+          <span className="font-normal text-muted-foreground">{t("(optional)")}</span>
         )}
       </FieldLabel>
       {children}
@@ -570,9 +588,17 @@ function DynamicField({
   minDate?: string;
   onChange: (value: string) => void;
 }) {
+  const { t, isArabic } = useI18n();
   const id = `enq-${field.key}`;
   const invalid = Boolean(error);
   const describedBy = invalid ? `${id}-error` : undefined;
+  const fieldLabel =
+    field.key === "from" && field.label === "From"
+      ? isArabic
+        ? "من"
+        : "From"
+      : t(field.label);
+  const fieldPlaceholder = field.placeholder ? t(field.placeholder) : undefined;
   let control: React.ReactNode;
 
   switch (field.type) {
@@ -585,12 +611,12 @@ function DynamicField({
             aria-describedby={describedBy}
             className="!h-11 w-full bg-background/60"
           >
-            <SelectValue placeholder="Select an option" />
+            <SelectValue placeholder={t("Select an option")} />
           </SelectTrigger>
           <SelectContent>
             {field.options?.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -605,7 +631,7 @@ function DynamicField({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             maxLength={field.maxLength}
-            placeholder={field.placeholder}
+            placeholder={fieldPlaceholder}
             aria-invalid={invalid}
             aria-describedby={describedBy}
             className="min-h-28 resize-y bg-background/60 pb-6"
@@ -626,7 +652,7 @@ function DynamicField({
           onChange={onChange}
           min={field.min}
           max={field.max}
-          label={field.label}
+          label={fieldLabel}
           invalid={invalid}
           describedBy={describedBy}
         />
@@ -658,7 +684,7 @@ function DynamicField({
           value={value}
           onChange={onChange}
           maxLength={field.maxLength}
-          placeholder={field.placeholder}
+          placeholder={fieldPlaceholder}
           invalid={invalid}
         />
       );
@@ -667,7 +693,7 @@ function DynamicField({
   return (
     <FormField
       id={id}
-      label={field.label}
+      label={fieldLabel}
       required={required}
       error={error}
       className={field.wide ? "sm:col-span-2" : undefined}
@@ -690,26 +716,40 @@ function EnquirySuccess({
   summary: Array<{ label: string; value: string }>;
   onReset: () => void;
 }) {
+  const { t, isArabic } = useI18n();
+  const localizedService = t(serviceLabel);
+
   return (
     <Card role="status" className="overflow-hidden border-border bg-card/95 py-0 shadow-[0_16px_42px_rgb(7_23_57/0.08)]">
       <CardHeader className="items-center gap-3 border-b border-border bg-muted/50 px-6 py-8 text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-300">
           <CheckCircle2 aria-hidden="true" className="size-8" />
         </span>
-        <CardTitle className="font-serif text-2xl">Enquiry received</CardTitle>
-        <CardDescription className="mx-auto max-w-sm">{message}</CardDescription>
+        <CardTitle className="font-serif text-2xl">{t("Enquiry received")}</CardTitle>
+        <CardDescription className="mx-auto max-w-sm">
+          {isArabic
+            ? "شكراً لك، تم استلام استفسارك. سيتواصل معك فريقنا قريباً."
+            : message}
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 px-6 py-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            What happens next
+            {t("What happens next")}
           </p>
           <ol className="mt-3 grid gap-3 text-sm">
-            {[
-              `A ${serviceLabel.toLowerCase()} specialist reviews your request.`,
-              `We send options to ${email || "you"} or WhatsApp, usually within a few hours.`,
-              "You confirm the option you like. Nothing is booked until then.",
-            ].map((step, index) => (
+            {(isArabic
+              ? [
+                  `سيراجع أخصائي ${localizedService} طلبك.`,
+                  `نرسل لك الخيارات عبر ${email || "البريد الإلكتروني"} أو واتساب خلال ساعات قليلة.`,
+                  "تؤكد الخيار المناسب لك. لا يتم حجز أي شيء قبل موافقتك.",
+                ]
+              : [
+                  `A ${serviceLabel.toLowerCase()} specialist reviews your request.`,
+                  `We send options to ${email || "you"} or WhatsApp, usually within a few hours.`,
+                  "You confirm the option you like. Nothing is booked until then.",
+                ]
+            ).map((step, index) => (
               <li key={step} className="flex gap-3">
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-black text-primary-foreground">
                   {index + 1}
@@ -723,14 +763,14 @@ function EnquirySuccess({
           <div className="rounded-lg border border-border bg-muted/40 p-4">
             <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
               <BadgeCheck aria-hidden="true" className="size-3.5" />
-              Your request
+              {t("Your request")}
             </p>
             <dl className="mt-3 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
               {summary.map((item) => (
                 <div key={item.label} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                  <dt className="text-xs text-muted-foreground">{t(item.label)}</dt>
                   <dd className="truncate font-semibold" title={item.value}>
-                    {item.value}
+                    {t(item.value)}
                   </dd>
                 </div>
               ))}
@@ -740,10 +780,10 @@ function EnquirySuccess({
       </CardContent>
       <CardFooter className="gap-3 border-t border-border px-6 py-5">
         <Button asChild className="flex-1">
-          <Link href="/">Back to home</Link>
+          <Link href="/">{t("Back to home")}</Link>
         </Button>
         <Button variant="outline" className="flex-1" onClick={onReset}>
-          Send another
+          {t("Send another")}
         </Button>
       </CardFooter>
     </Card>

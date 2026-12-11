@@ -842,7 +842,7 @@ function normalizeSearchInput(input: HotelSearchInput) {
   const selectedHotelId = normalizeSelectedHotelId(input.selectedHotelId);
   const selectedHid = readPositiveInteger(input.selectedHid);
   const residency = input.residency?.trim().toLowerCase();
-  const currency = (input.currency ?? "SAR").trim().toUpperCase();
+  const currency = (input.currency ?? "AED").trim().toUpperCase();
   const language = (input.language ?? "en").trim().toLowerCase();
 
   const hasProviderRegion =

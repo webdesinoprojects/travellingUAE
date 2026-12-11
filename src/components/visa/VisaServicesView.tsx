@@ -4,6 +4,8 @@ import { ChevronRight, Globe2, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { useI18n } from "@/components/providers/LocaleProvider";
+import { ConvertedPriceText } from "@/components/ui/ConvertedPrice";
 import type { VisaDestination, VisaPageContent } from "@/data/visa";
 import { VisaLeadDrawer } from "@/components/visa/VisaLeadTools";
 
@@ -12,6 +14,7 @@ type VisaServicesViewProps = {
 };
 
 export function VisaServicesView({ page }: VisaServicesViewProps) {
+  const { t, isArabic } = useI18n();
   const [query, setQuery] = useState("");
   const [selectedDestination, setSelectedDestination] =
     useState<VisaDestination | null>(null);
@@ -69,7 +72,7 @@ export function VisaServicesView({ page }: VisaServicesViewProps) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Pick Your Destination"
+                placeholder={t("Pick Your Destination")}
                 className="h-full w-full rounded-lg border border-border-soft bg-white px-5 pr-12 text-sm font-semibold text-brand-navy outline-none transition placeholder:text-brand-navy/55 focus:border-brand-blue focus:ring-2 focus:ring-brand-sky dark:bg-white/[0.08] dark:text-white dark:placeholder:text-white/55"
               />
               <Globe2
@@ -82,7 +85,7 @@ export function VisaServicesView({ page }: VisaServicesViewProps) {
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-blue px-7 text-sm font-bold text-white shadow-[0_14px_30px_rgb(18_63_118/0.24)] transition hover:bg-brand-navy dark:bg-brand-sand dark:text-brand-navy dark:hover:bg-brand-sand/90"
             >
               <Search aria-hidden="true" className="size-4" />
-              Search
+              {t("Search")}
             </button>
           </form>
 
@@ -100,14 +103,14 @@ export function VisaServicesView({ page }: VisaServicesViewProps) {
       <section className="section-shell pt-10">
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-2 text-sm font-semibold text-foreground-muted"
+          className="mb-6 flex items-center gap-2 text-sm font-semibold text-muted-foreground"
         >
           <Link href="/" className="transition hover:text-brand-blue">
-            Home
+            {t("Home")}
           </Link>
-          <ChevronRight aria-hidden="true" className="size-4" />
+          <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
           <span className="text-brand-blue dark:text-brand-sand">
-            {page.breadcrumbLabel}
+            {t(page.breadcrumbLabel)}
           </span>
         </nav>
 
@@ -118,14 +121,16 @@ export function VisaServicesView({ page }: VisaServicesViewProps) {
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.2em] text-brand-brown">
-                Visa Desk
+                {t("Visa Desk")}
               </p>
               <h2 className="mt-2 font-serif text-3xl font-black text-brand-navy dark:text-white">
                 {page.destinationsTitle}
               </h2>
             </div>
-            <p className="text-sm font-semibold text-foreground-muted">
-              {destinations.length} destinations available
+            <p className="text-sm font-semibold text-muted-foreground">
+              {isArabic
+                ? `${destinations.length} وجهة متاحة`
+                : `${destinations.length} destinations available`}
             </p>
           </div>
 
@@ -142,10 +147,10 @@ export function VisaServicesView({ page }: VisaServicesViewProps) {
           ) : (
             <div className="rounded-lg border border-dashed border-border-soft bg-surface p-8 text-center">
               <h3 className="font-serif text-2xl font-black text-brand-navy dark:text-white">
-                No destination matched
+                {t("No destination matched")}
               </h3>
-              <p className="mt-2 text-sm font-semibold text-foreground-muted">
-                Try another country name or clear the search field.
+              <p className="mt-2 text-sm font-semibold text-muted-foreground">
+                {t("Try another country name or clear the search field.")}
               </p>
             </div>
           )}
@@ -169,11 +174,13 @@ function VisaDestinationCard({
   destination: VisaDestination;
   onOpen: () => void;
 }) {
+  const { isArabic } = useI18n();
+
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="group overflow-hidden rounded-lg border border-border-soft bg-surface text-left shadow-[0_18px_45px_rgb(7_23_57/0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgb(7_23_57/0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue dark:bg-white/[0.04]"
+      className="group overflow-hidden rounded-lg border border-border-soft bg-surface text-start shadow-[0_18px_45px_rgb(7_23_57/0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgb(7_23_57/0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue dark:bg-white/[0.04]"
     >
       <div className="relative aspect-[16/10] overflow-hidden">
         <Image
@@ -183,7 +190,7 @@ function VisaDestinationCard({
           sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <span className="absolute bottom-3 left-3 rounded border border-white/50 bg-brand-navy/86 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-white shadow-lg backdrop-blur-sm">
+        <span className="absolute bottom-3 start-3 rounded border border-white/50 bg-brand-navy/86 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-white shadow-lg backdrop-blur-sm">
           {destination.countryCode}
         </span>
       </div>
@@ -193,7 +200,7 @@ function VisaDestinationCard({
           <h3 className="text-lg font-black text-brand-navy dark:text-white">
             {destination.name}
           </h3>
-          <p className="mt-1 text-sm font-semibold text-foreground-muted">
+          <p className="mt-1 text-sm font-semibold text-muted-foreground">
             {destination.stayLabel}
             <span className="mx-3 text-border-soft">|</span>
             {destination.processingLabel}
@@ -202,15 +209,15 @@ function VisaDestinationCard({
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <p className="text-lg font-black text-brand-blue dark:text-brand-sand">
-            {destination.priceLabel.replace(" onwards", "")}
-            <span className="ml-1 text-xs font-semibold text-foreground-muted">
-              onwards
+            <ConvertedPriceText priceText={destination.priceLabel.replace(" onwards", "")} />
+            <span className="ms-1 text-xs font-semibold text-muted-foreground">
+              {isArabic ? "فما فوق" : "onwards"}
             </span>
           </p>
           <span
             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-blue px-5 text-sm font-black text-white transition hover:bg-brand-navy dark:bg-brand-sand dark:text-brand-navy dark:hover:bg-brand-sand/90"
           >
-            More Details
+            {isArabic ? "المزيد من التفاصيل" : "More Details"}
           </span>
         </div>
       </div>
